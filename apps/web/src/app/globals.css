@@ -1,0 +1,4 @@
+@import '@algotrade/ui/globals.css';
+
+/* Classes used only in this app. */
+@source '../';

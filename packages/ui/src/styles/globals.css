@@ -1,0 +1,116 @@
+/*
+ * AlgoTrade design tokens. Dark theme first (a trading terminal is used for hours), light theme
+ * from the same names. Colour carries meaning only: up, down, warn, accent (the user's own
+ * actions and focus). Components use the Tailwind names below, never raw colours.
+ */
+@import 'tailwindcss';
+
+@source '../';
+
+@custom-variant light (&:where([data-theme='light'], [data-theme='light'] *));
+
+:root {
+  color-scheme: dark;
+  --bg: oklch(0.16 0.01 260);
+  --surface: oklch(0.2 0.012 260);
+  --surface-2: oklch(0.24 0.014 260);
+  --border: oklch(0.3 0.015 260);
+  --border-strong: oklch(0.4 0.02 260);
+  --fg: oklch(0.95 0.005 260);
+  --fg-muted: oklch(0.72 0.015 260);
+  --fg-subtle: oklch(0.58 0.015 260);
+  --accent: oklch(0.68 0.15 250);
+  --accent-fg: oklch(0.16 0.01 260);
+  --up: oklch(0.72 0.17 150);
+  --down: oklch(0.66 0.2 25);
+  --warn: oklch(0.8 0.15 80);
+  --ring: oklch(0.68 0.15 250 / 0.6);
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+  --bg: oklch(0.985 0.002 260);
+  --surface: oklch(1 0 0);
+  --surface-2: oklch(0.965 0.004 260);
+  --border: oklch(0.9 0.006 260);
+  --border-strong: oklch(0.8 0.01 260);
+  --fg: oklch(0.2 0.015 260);
+  --fg-muted: oklch(0.45 0.015 260);
+  --fg-subtle: oklch(0.58 0.012 260);
+  --accent: oklch(0.52 0.17 255);
+  --accent-fg: oklch(1 0 0);
+  --up: oklch(0.55 0.15 150);
+  --down: oklch(0.55 0.2 25);
+  --warn: oklch(0.65 0.15 70);
+  --ring: oklch(0.52 0.17 255 / 0.45);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-fg-subtle: var(--fg-subtle);
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+  --color-up: var(--up);
+  --color-down: var(--down);
+  --color-warn: var(--warn);
+  --color-ring: var(--ring);
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, 'SFMono-Regular', monospace;
+
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+
+  --animate-flash-up: flash-up 600ms ease-out;
+  --animate-flash-down: flash-down 600ms ease-out;
+}
+
+@keyframes flash-up {
+  from {
+    background-color: color-mix(in oklch, var(--up) 28%, transparent);
+  }
+}
+@keyframes flash-down {
+  from {
+    background-color: color-mix(in oklch, var(--down) 28%, transparent);
+  }
+}
+
+@layer base {
+  html {
+    background: var(--bg);
+    color: var(--fg);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    min-height: 100dvh;
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.45;
+  }
+  /* Every number in the app lines up and does not jitter when digits change. */
+  .num {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: 'tnum', 'zero';
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 1ms !important;
+      transition-duration: 1ms !important;
+    }
+  }
+}

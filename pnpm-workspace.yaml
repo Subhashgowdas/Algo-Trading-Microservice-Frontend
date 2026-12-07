@@ -1,0 +1,7 @@
+packages:
+  - apps/*
+  - packages/*
+
+# Supply-chain hygiene: a version must be public for a day before it can be installed
+# (most malicious releases are caught and pulled within hours).
+minimumReleaseAge: 1440

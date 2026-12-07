@@ -1,0 +1,7 @@
+{
+  "extends": "@algotrade/config/tsconfig/library.json",
+  "compilerOptions": {
+    "types": ["react", "react-dom"]
+  },
+  "include": ["src"]
+}
