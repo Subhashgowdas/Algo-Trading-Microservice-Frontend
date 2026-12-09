@@ -23,7 +23,8 @@ export function ForgotPasswordForm() {
   const form = useForm<Values, unknown, z.output<typeof forgotPasswordSchema>>({
     resolver: zodResolver(forgotPasswordSchema),
     defaultValues: { email: '' },
-    mode: 'onTouched',
+    mode: 'onSubmit', // no errors while the user is still moving between fields
+    reValidateMode: 'onChange',
   });
   const { errors, isSubmitting, isSubmitSuccessful } = form.formState;
 

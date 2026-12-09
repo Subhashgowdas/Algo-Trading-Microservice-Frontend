@@ -25,6 +25,7 @@ const config: NextConfig = {
   reactCompiler: true,
   typedRoutes: true,
   poweredByHeader: false,
+  devIndicators: false, // the floating Next.js button in development
   output: 'standalone',
   outputFileTracingRoot: path.join(import.meta.dirname, '../..'),
   transpilePackages: ['@algotrade/ui', '@algotrade/domain', '@algotrade/api-client'],

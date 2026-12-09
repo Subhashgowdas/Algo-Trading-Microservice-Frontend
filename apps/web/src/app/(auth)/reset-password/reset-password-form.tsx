@@ -5,6 +5,7 @@ import { Alert } from '@algotrade/ui/alert';
 import { Button } from '@algotrade/ui/button';
 import { FormField } from '@algotrade/ui/form-field';
 import { Input } from '@algotrade/ui/input';
+import { PasswordInput } from '@algotrade/ui/password-input';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -21,7 +22,8 @@ export function ResetPasswordForm({ email }: { email: string }) {
   const form = useForm<Values, unknown, z.output<typeof resetPasswordSchema>>({
     resolver: zodResolver(resetPasswordSchema),
     defaultValues: { email, token: '', newPassword: '', confirmPassword: '' },
-    mode: 'onTouched',
+    mode: 'onSubmit', // no errors while the user is still moving between fields
+    reValidateMode: 'onChange',
   });
   const { errors, isSubmitting, isSubmitSuccessful } = form.formState;
 
@@ -61,10 +63,10 @@ export function ResetPasswordForm({ email }: { email: string }) {
         error={errors.newPassword?.message}
         hint="At least 8 characters."
       >
-        <Input type="password" autoComplete="new-password" {...form.register('newPassword')} />
+        <PasswordInput autoComplete="new-password" {...form.register('newPassword')} />
       </FormField>
       <FormField label="Confirm new password" error={errors.confirmPassword?.message}>
-        <Input type="password" autoComplete="new-password" {...form.register('confirmPassword')} />
+        <PasswordInput autoComplete="new-password" {...form.register('confirmPassword')} />
       </FormField>
       <Button type="submit" size="lg" loading={isSubmitting || (isSubmitSuccessful && !formError)}>
         Set new password

@@ -5,6 +5,7 @@ import { Suspense } from 'react';
 import { BrokerAccounts } from '@/features/brokers/broker-accounts';
 import { getBrokerAccounts, getBrokerCatalogue } from '@/server/data/brokers';
 import { loadSignedIn } from '@/server/data/signed-in';
+import { serverEnv } from '@/server/env';
 import { requireSession } from '@/server/session/current';
 
 export const metadata: Metadata = { title: 'Brokers' };
@@ -25,5 +26,11 @@ async function Brokers() {
     () => Promise.all([getBrokerCatalogue(), getBrokerAccounts()]),
     PATH,
   );
-  return <BrokerAccounts initialCatalogue={catalogue} initialAccounts={accounts} />;
+  return (
+    <BrokerAccounts
+      initialCatalogue={catalogue}
+      initialAccounts={accounts}
+      appOrigin={serverEnv().appOrigin}
+    />
+  );
 }

@@ -44,7 +44,8 @@ export function CredentialsForm({
   const form = useForm<Values>({
     resolver: zodResolver(schema),
     defaultValues: Object.fromEntries(fields.map((f): [string, string] => [f.name ?? '', ''])),
-    mode: 'onTouched',
+    mode: 'onSubmit', // no errors while the user is still moving between fields
+    reValidateMode: 'onChange',
   });
   const { errors, isSubmitting } = form.formState;
 
@@ -87,8 +88,7 @@ export function CredentialsForm({
         );
       })}
       <p className="text-xs text-fg-subtle">
-        Stored encrypted; secrets are never shown again. Create them in your broker&apos;s developer
-        console.
+        Encrypted with AES-256 before it is stored. Secrets are never shown again.
       </p>
       <div className="flex gap-2">
         <Button type="submit" loading={isSubmitting}>

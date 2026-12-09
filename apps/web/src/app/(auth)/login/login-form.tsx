@@ -5,6 +5,7 @@ import { Alert } from '@algotrade/ui/alert';
 import { Button } from '@algotrade/ui/button';
 import { FormField } from '@algotrade/ui/form-field';
 import { Input } from '@algotrade/ui/input';
+import { PasswordInput } from '@algotrade/ui/password-input';
 import { zodResolver } from '@hookform/resolvers/zod';
 import Link from 'next/link';
 import { useState } from 'react';
@@ -22,7 +23,8 @@ export function LoginForm({ next, notice }: { next: string; notice?: string | un
   const form = useForm<Values, unknown, z.output<typeof loginSchema>>({
     resolver: zodResolver(loginSchema),
     defaultValues: { email: '', password: '' },
-    mode: 'onTouched',
+    mode: 'onSubmit', // no errors while the user is still moving between fields
+    reValidateMode: 'onChange',
   });
   const { errors, isSubmitting, isSubmitSuccessful } = form.formState;
 
@@ -58,7 +60,7 @@ export function LoginForm({ next, notice }: { next: string; notice?: string | un
           </Link>
         }
       >
-        <Input type="password" autoComplete="current-password" {...form.register('password')} />
+        <PasswordInput autoComplete="current-password" {...form.register('password')} />
       </FormField>
       <Button type="submit" size="lg" loading={isSubmitting || (isSubmitSuccessful && !formError)}>
         Sign in

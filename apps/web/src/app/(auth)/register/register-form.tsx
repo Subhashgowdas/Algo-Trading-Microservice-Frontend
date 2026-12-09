@@ -5,6 +5,7 @@ import { Alert } from '@algotrade/ui/alert';
 import { Button } from '@algotrade/ui/button';
 import { FormField } from '@algotrade/ui/form-field';
 import { Input } from '@algotrade/ui/input';
+import { PasswordInput } from '@algotrade/ui/password-input';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -44,7 +45,8 @@ function EmailStep({ onSent }: { onSent: (email: string, resendAfterSeconds: num
   const form = useForm<StartValues, unknown, z.output<typeof registerStartSchema>>({
     resolver: zodResolver(registerStartSchema),
     defaultValues: { email: '' },
-    mode: 'onTouched',
+    mode: 'onSubmit', // no errors while the user is still moving between fields
+    reValidateMode: 'onChange',
   });
   const { errors, isSubmitting } = form.formState;
 
@@ -94,7 +96,8 @@ function VerifyStep({
   const form = useForm<CompleteValues, unknown, z.output<typeof registerCompleteSchema>>({
     resolver: zodResolver(registerCompleteSchema),
     defaultValues: { email, otp: '', password: '', confirmPassword: '' },
-    mode: 'onTouched',
+    mode: 'onSubmit', // no errors while the user is still moving between fields
+    reValidateMode: 'onChange',
   });
   const { errors, isSubmitting, isSubmitSuccessful } = form.formState;
 
@@ -136,10 +139,10 @@ function VerifyStep({
         error={errors.password?.message}
         hint="At least 8 characters. A few random words make a strong, memorable password."
       >
-        <Input type="password" autoComplete="new-password" {...form.register('password')} />
+        <PasswordInput autoComplete="new-password" {...form.register('password')} />
       </FormField>
       <FormField label="Confirm password" error={errors.confirmPassword?.message}>
-        <Input type="password" autoComplete="new-password" {...form.register('confirmPassword')} />
+        <PasswordInput autoComplete="new-password" {...form.register('confirmPassword')} />
       </FormField>
       <Button type="submit" size="lg" loading={isSubmitting || (isSubmitSuccessful && !formError)}>
         Create account
