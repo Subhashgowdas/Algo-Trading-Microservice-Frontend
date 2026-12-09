@@ -26,6 +26,9 @@ const config: NextConfig = {
   typedRoutes: true,
   poweredByHeader: false,
   devIndicators: false, // the floating Next.js button in development
+  // Next.js logs every Server Action call with its arguments in development: that would print
+  // passwords and codes from the sign-in forms to the terminal.
+  logging: { serverFunctions: false },
   output: 'standalone',
   outputFileTracingRoot: path.join(import.meta.dirname, '../..'),
   transpilePackages: ['@algotrade/ui', '@algotrade/domain', '@algotrade/api-client'],
