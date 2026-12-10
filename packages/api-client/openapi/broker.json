@@ -1,0 +1,2307 @@
+{
+  "components": {
+    "schemas": {
+      "BrokerAccountView": {
+        "properties": {
+          "brokerCode": {
+            "type": "string"
+          },
+          "connected": {
+            "type": "boolean"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "maskedFields": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "sessionExpiresAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "BrokerLoginUrlResponse": {
+        "properties": {
+          "loginUrl": {
+            "type": "string"
+          },
+          "redirectUrl": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "BrokerProfile": {
+        "properties": {
+          "avatarUrl": {
+            "type": "string"
+          },
+          "brokerUserId": {
+            "type": "string"
+          },
+          "ddpiEnabled": {
+            "type": "boolean"
+          },
+          "email": {
+            "type": "string"
+          },
+          "enabledExchanges": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "uniqueItems": true
+          },
+          "enabledOrderTypes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "uniqueItems": true
+          },
+          "enabledProducts": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "uniqueItems": true
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "mtfEnabled": {
+            "type": "boolean"
+          },
+          "poaEnabled": {
+            "type": "boolean"
+          },
+          "rawProfile": {
+            "additionalProperties": {},
+            "type": "object"
+          },
+          "userName": {
+            "type": "string"
+          },
+          "userShortName": {
+            "type": "string"
+          },
+          "userType": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "BrokerSessionRequest": {
+        "properties": {
+          "requestToken": {
+            "maxLength": 512,
+            "minLength": 0,
+            "type": "string"
+          },
+          "state": {
+            "maxLength": 128,
+            "minLength": 0,
+            "type": "string"
+          }
+        },
+        "required": [
+          "requestToken",
+          "state"
+        ],
+        "type": "object"
+      },
+      "BrokerSummary": {
+        "properties": {
+          "brokerCode": {
+            "type": "string"
+          },
+          "credentialFields": {
+            "items": {
+              "$ref": "#/components/schemas/CredentialField"
+            },
+            "type": "array"
+          },
+          "displayName": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "ConvertPositionRequest": {
+        "properties": {
+          "exchange": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "newProduct": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "oldProduct": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "positionType": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "quantity": {
+            "format": "int32",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "symbol": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "transactionType": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "exchange",
+          "newProduct",
+          "oldProduct",
+          "positionType",
+          "symbol",
+          "transactionType"
+        ],
+        "type": "object"
+      },
+      "CredentialField": {
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "maxLength": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "secret": {
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "Funds": {
+        "properties": {
+          "adhocMargin": {
+            "format": "double",
+            "type": "number"
+          },
+          "availableCash": {
+            "format": "double",
+            "type": "number"
+          },
+          "availableMargin": {
+            "format": "double",
+            "type": "number"
+          },
+          "collateralAmount": {
+            "format": "double",
+            "type": "number"
+          },
+          "deliveryMargin": {
+            "format": "double",
+            "type": "number"
+          },
+          "equityCollateral": {
+            "format": "double",
+            "type": "number"
+          },
+          "exposureMargin": {
+            "format": "double",
+            "type": "number"
+          },
+          "holdingSales": {
+            "format": "double",
+            "type": "number"
+          },
+          "liquidCollateral": {
+            "format": "double",
+            "type": "number"
+          },
+          "liveBalance": {
+            "format": "double",
+            "type": "number"
+          },
+          "m2mRealized": {
+            "format": "double",
+            "type": "number"
+          },
+          "m2mUnrealized": {
+            "format": "double",
+            "type": "number"
+          },
+          "openingBalance": {
+            "format": "double",
+            "type": "number"
+          },
+          "optionPremium": {
+            "format": "double",
+            "type": "number"
+          },
+          "payinAmount": {
+            "format": "double",
+            "type": "number"
+          },
+          "payoutAmount": {
+            "format": "double",
+            "type": "number"
+          },
+          "receivableAmount": {
+            "format": "double",
+            "type": "number"
+          },
+          "segment": {
+            "type": "string"
+          },
+          "snapshotTimestamp": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "spanMargin": {
+            "format": "double",
+            "type": "number"
+          },
+          "totalUtilisedMargin": {
+            "format": "double",
+            "type": "number"
+          },
+          "turnover": {
+            "format": "double",
+            "type": "number"
+          },
+          "withdrawableBalance": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "type": "object"
+      },
+      "GttLeg": {
+        "properties": {
+          "legName": {
+            "type": "string"
+          },
+          "orderType": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "price": {
+            "format": "double",
+            "type": "number"
+          },
+          "product": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "quantity": {
+            "format": "int32",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "strategy": {
+            "type": "string"
+          },
+          "transactionType": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "triggerPrice": {
+            "exclusiveMinimum": 0,
+            "format": "double",
+            "type": "number"
+          },
+          "triggerType": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "orderType",
+          "product",
+          "transactionType"
+        ],
+        "type": "object"
+      },
+      "GttOrderRequest": {
+        "properties": {
+          "exchange": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "lastPrice": {
+            "format": "double",
+            "type": "number"
+          },
+          "legs": {
+            "items": {
+              "$ref": "#/components/schemas/GttLeg"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "symbol": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "tag": {
+            "maxLength": 20,
+            "minLength": 0,
+            "pattern": "^[a-zA-Z0-9]*$",
+            "type": "string"
+          },
+          "type": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "exchange",
+          "legs",
+          "symbol",
+          "type"
+        ],
+        "type": "object"
+      },
+      "GttOrderResponse": {
+        "properties": {
+          "correlationId": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "legs": {
+            "items": {
+              "$ref": "#/components/schemas/GttLeg"
+            },
+            "type": "array"
+          },
+          "message": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "triggerId": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "Holding": {
+        "properties": {
+          "authorisedQuantity": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "availableQuantity": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "averagePrice": {
+            "format": "double",
+            "type": "number"
+          },
+          "closePrice": {
+            "format": "double",
+            "type": "number"
+          },
+          "collateralQuantity": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "collateralType": {
+            "type": "string"
+          },
+          "companyName": {
+            "type": "string"
+          },
+          "dayChange": {
+            "format": "double",
+            "type": "number"
+          },
+          "dayChangePercentage": {
+            "format": "double",
+            "type": "number"
+          },
+          "discrepancy": {
+            "type": "boolean"
+          },
+          "dpQuantity": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "exchange": {
+            "type": "string"
+          },
+          "haircut": {
+            "format": "double",
+            "type": "number"
+          },
+          "instrumentToken": {
+            "type": "string"
+          },
+          "isin": {
+            "type": "string"
+          },
+          "lastPrice": {
+            "format": "double",
+            "type": "number"
+          },
+          "pnlPercentage": {
+            "format": "double",
+            "type": "number"
+          },
+          "product": {
+            "type": "string"
+          },
+          "profitAndLoss": {
+            "format": "double",
+            "type": "number"
+          },
+          "soldQuantity": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "symbol": {
+            "type": "string"
+          },
+          "t1Quantity": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "totalQuantity": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "usedQuantity": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "Instrument": {
+        "properties": {
+          "asmGsmCategory": {
+            "type": "string"
+          },
+          "asmGsmFlag": {
+            "type": "boolean"
+          },
+          "bracketFlag": {
+            "type": "boolean"
+          },
+          "casEligible": {
+            "type": "boolean"
+          },
+          "coverFlag": {
+            "type": "boolean"
+          },
+          "exchange": {
+            "type": "string"
+          },
+          "exchangeToken": {
+            "type": "string"
+          },
+          "expiry": {
+            "type": "string"
+          },
+          "freezeQuantity": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "instrumentToken": {
+            "type": "string"
+          },
+          "instrumentType": {
+            "type": "string"
+          },
+          "intradayAllowed": {
+            "type": "boolean"
+          },
+          "isin": {
+            "type": "string"
+          },
+          "lotSize": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "mtfEnabled": {
+            "type": "boolean"
+          },
+          "multiplier": {
+            "format": "double",
+            "type": "number"
+          },
+          "name": {
+            "type": "string"
+          },
+          "optionType": {
+            "type": "string"
+          },
+          "precision": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "securityType": {
+            "type": "string"
+          },
+          "segment": {
+            "type": "string"
+          },
+          "series": {
+            "type": "string"
+          },
+          "shortName": {
+            "type": "string"
+          },
+          "strikePrice": {
+            "format": "double",
+            "type": "number"
+          },
+          "symbol": {
+            "type": "string"
+          },
+          "tickSize": {
+            "format": "double",
+            "type": "number"
+          },
+          "underlyingSymbol": {
+            "type": "string"
+          },
+          "underlyingToken": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "ModifyOrderRequest": {
+        "properties": {
+          "discloseQuantity": {
+            "format": "int32",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "orderId": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "orderType": {
+            "type": "string"
+          },
+          "price": {
+            "format": "double",
+            "type": "number"
+          },
+          "quantity": {
+            "format": "int32",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "triggerPrice": {
+            "format": "double",
+            "type": "number"
+          },
+          "validity": {
+            "type": "string"
+          },
+          "variety": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "orderId",
+          "variety"
+        ],
+        "type": "object"
+      },
+      "OrderHistoryItem": {
+        "properties": {
+          "averagePrice": {
+            "format": "double",
+            "type": "number"
+          },
+          "cancelledQuantity": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "discloseQuantity": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "exchange": {
+            "type": "string"
+          },
+          "exchangeOrderId": {
+            "type": "string"
+          },
+          "exchangeTimestamp": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "filledQuantity": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "icebergLegs": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "icebergQuantity": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "orderId": {
+            "type": "string"
+          },
+          "orderTimestamp": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "orderType": {
+            "type": "string"
+          },
+          "parentOrderId": {
+            "type": "string"
+          },
+          "pendingQuantity": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "price": {
+            "format": "double",
+            "type": "number"
+          },
+          "product": {
+            "type": "string"
+          },
+          "quantity": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "status": {
+            "type": "string"
+          },
+          "statusMessage": {
+            "type": "string"
+          },
+          "symbol": {
+            "type": "string"
+          },
+          "tag": {
+            "type": "string"
+          },
+          "transactionType": {
+            "type": "string"
+          },
+          "triggerPrice": {
+            "format": "double",
+            "type": "number"
+          },
+          "validity": {
+            "type": "string"
+          },
+          "validityTtl": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "variety": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "OrderRequest": {
+        "properties": {
+          "auctionNumber": {
+            "type": "string"
+          },
+          "autoslice": {
+            "type": "boolean"
+          },
+          "discloseQuantity": {
+            "format": "int32",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "exchange": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "icebergLegs": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "icebergQuantity": {
+            "format": "int32",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "marketProtection": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "orderType": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "price": {
+            "format": "double",
+            "type": "number"
+          },
+          "product": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "quantity": {
+            "format": "int32",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "stopLossPrice": {
+            "format": "double",
+            "type": "number"
+          },
+          "symbol": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "tag": {
+            "maxLength": 20,
+            "minLength": 0,
+            "pattern": "^[a-zA-Z0-9]*$",
+            "type": "string"
+          },
+          "targetPrice": {
+            "format": "double",
+            "type": "number"
+          },
+          "trailingStoploss": {
+            "format": "double",
+            "type": "number"
+          },
+          "transactionType": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "triggerPrice": {
+            "format": "double",
+            "type": "number"
+          },
+          "validity": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "validityTtl": {
+            "format": "int32",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "variety": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "exchange",
+          "orderType",
+          "product",
+          "symbol",
+          "transactionType",
+          "validity",
+          "variety"
+        ],
+        "type": "object"
+      },
+      "OrderResponse": {
+        "properties": {
+          "averagePrice": {
+            "format": "double",
+            "type": "number"
+          },
+          "correlationId": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "exchangeOrderId": {
+            "type": "string"
+          },
+          "exchangeTimestamp": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "filledQuantity": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "message": {
+            "type": "string"
+          },
+          "orderId": {
+            "type": "string"
+          },
+          "orderTimestamp": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "parentOrderId": {
+            "type": "string"
+          },
+          "pendingQuantity": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "Position": {
+        "properties": {
+          "averagePrice": {
+            "format": "double",
+            "type": "number"
+          },
+          "buyAveragePrice": {
+            "format": "double",
+            "type": "number"
+          },
+          "buyQuantity": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "buyValue": {
+            "format": "double",
+            "type": "number"
+          },
+          "carryForwardQuantity": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "closePrice": {
+            "format": "double",
+            "type": "number"
+          },
+          "dayBuyQuantity": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "daySellQuantity": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "exchange": {
+            "type": "string"
+          },
+          "instrumentToken": {
+            "type": "string"
+          },
+          "lastPrice": {
+            "format": "double",
+            "type": "number"
+          },
+          "m2m": {
+            "format": "double",
+            "type": "number"
+          },
+          "multiplier": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "netQuantity": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "netValue": {
+            "format": "double",
+            "type": "number"
+          },
+          "positionType": {
+            "type": "string"
+          },
+          "product": {
+            "type": "string"
+          },
+          "profitAndLoss": {
+            "format": "double",
+            "type": "number"
+          },
+          "realizedProfitAndLoss": {
+            "format": "double",
+            "type": "number"
+          },
+          "sellAveragePrice": {
+            "format": "double",
+            "type": "number"
+          },
+          "sellQuantity": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "sellValue": {
+            "format": "double",
+            "type": "number"
+          },
+          "symbol": {
+            "type": "string"
+          },
+          "unrealizedProfitAndLoss": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "type": "object"
+      },
+      "Quote": {
+        "properties": {
+          "ask": {
+            "format": "double",
+            "type": "number"
+          },
+          "askQuantity": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "asks": {
+            "items": {
+              "$ref": "#/components/schemas/QuoteDepthLevel"
+            },
+            "type": "array"
+          },
+          "averagePrice": {
+            "format": "double",
+            "type": "number"
+          },
+          "bid": {
+            "format": "double",
+            "type": "number"
+          },
+          "bidQuantity": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "bids": {
+            "items": {
+              "$ref": "#/components/schemas/QuoteDepthLevel"
+            },
+            "type": "array"
+          },
+          "changePercent": {
+            "format": "double",
+            "type": "number"
+          },
+          "close": {
+            "format": "double",
+            "type": "number"
+          },
+          "exchange": {
+            "type": "string"
+          },
+          "exchangeTimestamp": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "high": {
+            "format": "double",
+            "type": "number"
+          },
+          "instrumentToken": {
+            "type": "string"
+          },
+          "lastTradeTime": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "lastTradedPrice": {
+            "format": "double",
+            "type": "number"
+          },
+          "lastTradedQuantity": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "low": {
+            "format": "double",
+            "type": "number"
+          },
+          "lowerCircuitLimit": {
+            "format": "double",
+            "type": "number"
+          },
+          "netChange": {
+            "format": "double",
+            "type": "number"
+          },
+          "oiDayHigh": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "oiDayLow": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "open": {
+            "format": "double",
+            "type": "number"
+          },
+          "openInterest": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "previousOi": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "symbol": {
+            "type": "string"
+          },
+          "totalBuyQuantity": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "totalSellQuantity": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "upperCircuitLimit": {
+            "format": "double",
+            "type": "number"
+          },
+          "volume": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "yearHigh": {
+            "format": "double",
+            "type": "number"
+          },
+          "yearLow": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "type": "object"
+      },
+      "QuoteDepthLevel": {
+        "properties": {
+          "orderCount": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "price": {
+            "format": "double",
+            "type": "number"
+          },
+          "quantity": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "SaveCredentialsRequest": {
+        "properties": {
+          "fields": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "minProperties": 1,
+            "type": "object"
+          }
+        },
+        "required": [
+          "fields"
+        ],
+        "type": "object"
+      },
+      "Trade": {
+        "properties": {
+          "exchange": {
+            "type": "string"
+          },
+          "exchangeOrderId": {
+            "type": "string"
+          },
+          "exchangeTimestamp": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "exchangeTradeId": {
+            "type": "string"
+          },
+          "fillTimestamp": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "instrumentToken": {
+            "type": "string"
+          },
+          "orderId": {
+            "type": "string"
+          },
+          "orderTimestamp": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "orderType": {
+            "type": "string"
+          },
+          "price": {
+            "format": "double",
+            "type": "number"
+          },
+          "product": {
+            "type": "string"
+          },
+          "quantity": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "symbol": {
+            "type": "string"
+          },
+          "tag": {
+            "type": "string"
+          },
+          "tradeId": {
+            "type": "string"
+          },
+          "transactionType": {
+            "type": "string"
+          },
+          "variety": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "title": "OpenAPI definition",
+    "version": "v0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/broker/{brokerName}/funds": {
+      "get": {
+        "operationId": "getFunds",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brokerName",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Funds"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "broker-controller"
+        ]
+      }
+    },
+    "/api/broker/{brokerName}/gtt": {
+      "get": {
+        "operationId": "getGttOrders",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brokerName",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/GttOrderResponse"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "broker-controller"
+        ]
+      },
+      "post": {
+        "operationId": "placeGttOrder",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brokerName",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GttOrderRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/GttOrderResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "broker-controller"
+        ]
+      }
+    },
+    "/api/broker/{brokerName}/gtt/{gttId}": {
+      "delete": {
+        "operationId": "cancelGttOrder",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brokerName",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "gttId",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/GttOrderResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "broker-controller"
+        ]
+      },
+      "get": {
+        "operationId": "getGttOrder",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brokerName",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "gttId",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/GttOrderResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "broker-controller"
+        ]
+      },
+      "put": {
+        "operationId": "modifyGttOrder",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brokerName",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "gttId",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GttOrderRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/GttOrderResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "broker-controller"
+        ]
+      }
+    },
+    "/api/broker/{brokerName}/holdings": {
+      "get": {
+        "operationId": "getHoldings",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brokerName",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Holding"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "broker-controller"
+        ]
+      }
+    },
+    "/api/broker/{brokerName}/instruments": {
+      "get": {
+        "operationId": "getInstruments",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brokerName",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "exchange",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Instrument"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "broker-controller"
+        ]
+      }
+    },
+    "/api/broker/{brokerName}/orders": {
+      "get": {
+        "operationId": "getOrders",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brokerName",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/OrderHistoryItem"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "broker-controller"
+        ]
+      },
+      "post": {
+        "operationId": "placeOrder",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brokerName",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "broker-controller"
+        ]
+      }
+    },
+    "/api/broker/{brokerName}/orders/auto-slice": {
+      "post": {
+        "operationId": "placeAutoSliceOrder",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brokerName",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/OrderResponse"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "broker-controller"
+        ]
+      }
+    },
+    "/api/broker/{brokerName}/orders/{orderId}": {
+      "delete": {
+        "operationId": "cancelOrder",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brokerName",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "orderId",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "variety",
+            "required": true,
+            "schema": {
+              "default": "REGULAR",
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "parentOrderId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "broker-controller"
+        ]
+      },
+      "put": {
+        "operationId": "modifyOrder",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brokerName",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "orderId",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModifyOrderRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "broker-controller"
+        ]
+      }
+    },
+    "/api/broker/{brokerName}/orders/{orderId}/history": {
+      "get": {
+        "operationId": "getOrderHistory",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brokerName",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "orderId",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/OrderHistoryItem"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "broker-controller"
+        ]
+      }
+    },
+    "/api/broker/{brokerName}/orders/{orderId}/trades": {
+      "get": {
+        "operationId": "getOrderTrades",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brokerName",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "orderId",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Trade"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "broker-controller"
+        ]
+      }
+    },
+    "/api/broker/{brokerName}/positions": {
+      "get": {
+        "operationId": "getPositions",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brokerName",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Position"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "broker-controller"
+        ]
+      }
+    },
+    "/api/broker/{brokerName}/positions/convert": {
+      "put": {
+        "operationId": "convertPosition",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brokerName",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConvertPositionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "boolean"
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "broker-controller"
+        ]
+      }
+    },
+    "/api/broker/{brokerName}/profile": {
+      "get": {
+        "operationId": "getProfile",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brokerName",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrokerProfile"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "broker-controller"
+        ]
+      }
+    },
+    "/api/broker/{brokerName}/quotes": {
+      "get": {
+        "operationId": "getQuote",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brokerName",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "exchange",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "symbol",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/Quote"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "broker-controller"
+        ]
+      }
+    },
+    "/api/broker/{brokerName}/quotes/batch": {
+      "get": {
+        "operationId": "getQuotes",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brokerName",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "instruments",
+            "required": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "additionalProperties": {
+                    "$ref": "#/components/schemas/Quote"
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "broker-controller"
+        ]
+      }
+    },
+    "/api/broker/{brokerName}/session": {
+      "delete": {
+        "operationId": "logout",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brokerName",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "broker-controller"
+        ]
+      }
+    },
+    "/api/broker/{brokerName}/trades": {
+      "get": {
+        "operationId": "getTrades",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brokerName",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Trade"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "broker-controller"
+        ]
+      }
+    },
+    "/api/v1/broker/accounts": {
+      "get": {
+        "operationId": "accounts",
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/BrokerAccountView"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "broker-account-controller"
+        ]
+      }
+    },
+    "/api/v1/broker/accounts/{broker}": {
+      "delete": {
+        "operationId": "deleteAccount",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "broker",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "broker-account-controller"
+        ]
+      }
+    },
+    "/api/v1/broker/accounts/{broker}/credentials": {
+      "put": {
+        "operationId": "saveCredentials",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "broker",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveCredentialsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrokerAccountView"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "broker-account-controller"
+        ]
+      }
+    },
+    "/api/v1/broker/accounts/{broker}/login-url": {
+      "get": {
+        "operationId": "loginUrl",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "broker",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrokerLoginUrlResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "broker-account-controller"
+        ]
+      }
+    },
+    "/api/v1/broker/accounts/{broker}/session": {
+      "delete": {
+        "operationId": "clearSession",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "broker",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "broker-account-controller"
+        ]
+      },
+      "post": {
+        "operationId": "connectSession",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "broker",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BrokerSessionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrokerAccountView"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "broker-account-controller"
+        ]
+      }
+    },
+    "/api/v1/brokers": {
+      "get": {
+        "operationId": "brokers",
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/BrokerSummary"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "broker-account-controller"
+        ]
+      }
+    }
+  }
+}

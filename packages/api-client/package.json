@@ -1,0 +1,25 @@
+{
+  "name": "@algotrade/api-client",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "pull": "node scripts/pull.mjs",
+    "generate": "openapi-typescript openapi/auth.json -o src/generated/auth.ts && openapi-typescript openapi/broker.json -o src/generated/broker.ts",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "openapi-fetch": "0.17.0"
+  },
+  "devDependencies": {
+    "@algotrade/config": "workspace:*",
+    "eslint": "9.39.5",
+    "openapi-typescript": "7.13.0",
+    "typescript": "6.0.3"
+  }
+}

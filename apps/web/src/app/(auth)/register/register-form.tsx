@@ -1,0 +1,178 @@
+'use client';
+
+import { registerCompleteSchema, registerStartSchema } from '@algotrade/domain/auth';
+import { Alert } from '@algotrade/ui/alert';
+import { Button } from '@algotrade/ui/button';
+import { FormField } from '@algotrade/ui/form-field';
+import { Input } from '@algotrade/ui/input';
+import { PasswordInput } from '@algotrade/ui/password-input';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useEffect, useState } from 'react';
+import { useForm } from 'react-hook-form';
+import type { z } from 'zod';
+
+import { applyActionResult } from '@/features/auth/form-errors';
+
+import { registerCompleteAction, registerStartAction } from '../actions';
+
+type StartValues = z.input<typeof registerStartSchema>;
+type CompleteValues = z.input<typeof registerCompleteSchema>;
+
+/** Step 1: email, a code is sent. Step 2: code and password; the account is created and signed in. */
+export function RegisterForm() {
+  const [email, setEmail] = useState<string | null>(null);
+  const [resendAt, setResendAt] = useState(0);
+
+  return email === null ? (
+    <EmailStep
+      onSent={(sentTo, resendAfter) => {
+        setEmail(sentTo);
+        setResendAt(Date.now() + resendAfter * 1000);
+      }}
+    />
+  ) : (
+    <VerifyStep
+      email={email}
+      resendAt={resendAt}
+      onResent={(resendAfter) => setResendAt(Date.now() + resendAfter * 1000)}
+      onChangeEmail={() => setEmail(null)}
+    />
+  );
+}
+
+function EmailStep({ onSent }: { onSent: (email: string, resendAfterSeconds: number) => void }) {
+  const [formError, setFormError] = useState<string | null>(null);
+  const form = useForm<StartValues, unknown, z.output<typeof registerStartSchema>>({
+    resolver: zodResolver(registerStartSchema),
+    defaultValues: { email: '' },
+    mode: 'onSubmit', // no errors while the user is still moving between fields
+    reValidateMode: 'onChange',
+  });
+  const { errors, isSubmitting } = form.formState;
+
+  const onSubmit = form.handleSubmit(async (values) => {
+    setFormError(null);
+    const result = await registerStartAction(values);
+    if (result.ok) onSent(result.data.email, result.data.resendAfterSeconds);
+    else setFormError(applyActionResult(form, result));
+  });
+
+  return (
+    <form onSubmit={onSubmit} noValidate className="grid gap-4">
+      {formError ? <Alert tone="error">{formError}</Alert> : null}
+      <FormField label="Email" error={errors.email?.message}>
+        <Input
+          type="email"
+          autoComplete="email"
+          autoFocus
+          inputMode="email"
+          {...form.register('email')}
+        />
+      </FormField>
+      <Button type="submit" size="lg" loading={isSubmitting}>
+        Send code
+      </Button>
+    </form>
+  );
+}
+
+function VerifyStep({
+  email,
+  resendAt,
+  onResent,
+  onChangeEmail,
+}: {
+  email: string;
+  resendAt: number;
+  onResent: (resendAfterSeconds: number) => void;
+  onChangeEmail: () => void;
+}) {
+  const [formError, setFormError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string>(
+    `We sent a code to ${email}. It is valid for 5 minutes.`,
+  );
+  const [resending, setResending] = useState(false);
+  const secondsLeft = useSecondsUntil(resendAt);
+  const form = useForm<CompleteValues, unknown, z.output<typeof registerCompleteSchema>>({
+    resolver: zodResolver(registerCompleteSchema),
+    defaultValues: { email, otp: '', password: '', confirmPassword: '' },
+    mode: 'onSubmit', // no errors while the user is still moving between fields
+    reValidateMode: 'onChange',
+  });
+  const { errors, isSubmitting, isSubmitSuccessful } = form.formState;
+
+  const onSubmit = form.handleSubmit(async (values) => {
+    setFormError(null);
+    const result = await registerCompleteAction(values);
+    setFormError(applyActionResult(form, result));
+  });
+
+  async function resend() {
+    setResending(true);
+    setFormError(null);
+    const result = await registerStartAction({ email });
+    setResending(false);
+    if (result.ok) {
+      onResent(result.data.resendAfterSeconds);
+      setNotice(`A new code is on its way to ${email}.`);
+    } else {
+      setFormError(result.error);
+    }
+  }
+
+  return (
+    <form onSubmit={onSubmit} noValidate className="grid gap-4">
+      {formError ? <Alert tone="error">{formError}</Alert> : <Alert tone="info">{notice}</Alert>}
+      <input type="hidden" {...form.register('email')} />
+      <FormField label="6-digit code" error={errors.otp?.message}>
+        <Input
+          autoComplete="one-time-code"
+          inputMode="numeric"
+          maxLength={6}
+          autoFocus
+          className="num tracking-[0.4em]"
+          {...form.register('otp')}
+        />
+      </FormField>
+      <FormField
+        label="Password"
+        error={errors.password?.message}
+        hint="At least 8 characters. A few random words make a strong, memorable password."
+      >
+        <PasswordInput autoComplete="new-password" {...form.register('password')} />
+      </FormField>
+      <FormField label="Confirm password" error={errors.confirmPassword?.message}>
+        <PasswordInput autoComplete="new-password" {...form.register('confirmPassword')} />
+      </FormField>
+      <Button type="submit" size="lg" loading={isSubmitting || (isSubmitSuccessful && !formError)}>
+        Create account
+      </Button>
+      <div className="flex items-center justify-between text-xs">
+        <Button variant="link" size="sm" onClick={onChangeEmail}>
+          Use another email
+        </Button>
+        <Button
+          variant="link"
+          size="sm"
+          disabled={secondsLeft > 0 || resending}
+          onClick={() => void resend()}
+        >
+          {secondsLeft > 0 ? `Resend code in ${secondsLeft}s` : 'Resend code'}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+function useSecondsUntil(deadline: number): number {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (deadline <= Date.now()) return;
+    const timer = setInterval(() => {
+      setNow(Date.now());
+      if (Date.now() >= deadline) clearInterval(timer);
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [deadline]);
+  return Math.max(0, Math.ceil((deadline - now) / 1000));
+}
