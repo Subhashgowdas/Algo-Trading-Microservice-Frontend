@@ -3,6 +3,7 @@
 import { registerCompleteSchema, registerStartSchema } from '@algotrade/domain/auth';
 import { Alert } from '@algotrade/ui/alert';
 import { Button } from '@algotrade/ui/button';
+import { CodeInput } from '@algotrade/ui/code-input';
 import { FormField } from '@algotrade/ui/form-field';
 import { Input } from '@algotrade/ui/input';
 import { PasswordInput } from '@algotrade/ui/password-input';
@@ -21,18 +22,21 @@ type CompleteValues = z.input<typeof registerCompleteSchema>;
 /** Step 1: email, a code is sent. Step 2: code and password; the account is created and signed in. */
 export function RegisterForm() {
   const [email, setEmail] = useState<string | null>(null);
+  const [validMinutes, setValidMinutes] = useState(5);
   const [resendAt, setResendAt] = useState(0);
 
   return email === null ? (
     <EmailStep
-      onSent={(sentTo, resendAfter) => {
+      onSent={(sentTo, resendAfter, minutes) => {
         setEmail(sentTo);
+        setValidMinutes(minutes);
         setResendAt(Date.now() + resendAfter * 1000);
       }}
     />
   ) : (
     <VerifyStep
       email={email}
+      validMinutes={validMinutes}
       resendAt={resendAt}
       onResent={(resendAfter) => setResendAt(Date.now() + resendAfter * 1000)}
       onChangeEmail={() => setEmail(null)}
@@ -40,7 +44,11 @@ export function RegisterForm() {
   );
 }
 
-function EmailStep({ onSent }: { onSent: (email: string, resendAfterSeconds: number) => void }) {
+function EmailStep({
+  onSent,
+}: {
+  onSent: (email: string, resendAfterSeconds: number, validMinutes: number) => void;
+}) {
   const [formError, setFormError] = useState<string | null>(null);
   const form = useForm<StartValues, unknown, z.output<typeof registerStartSchema>>({
     resolver: zodResolver(registerStartSchema),
@@ -53,7 +61,8 @@ function EmailStep({ onSent }: { onSent: (email: string, resendAfterSeconds: num
   const onSubmit = form.handleSubmit(async (values) => {
     setFormError(null);
     const result = await registerStartAction(values);
-    if (result.ok) onSent(result.data.email, result.data.resendAfterSeconds);
+    if (result.ok)
+      onSent(result.data.email, result.data.resendAfterSeconds, result.data.validMinutes);
     else setFormError(applyActionResult(form, result));
   });
 
@@ -78,18 +87,21 @@ function EmailStep({ onSent }: { onSent: (email: string, resendAfterSeconds: num
 
 function VerifyStep({
   email,
+  validMinutes,
   resendAt,
   onResent,
   onChangeEmail,
 }: {
   email: string;
+  validMinutes: number;
   resendAt: number;
   onResent: (resendAfterSeconds: number) => void;
   onChangeEmail: () => void;
 }) {
   const [formError, setFormError] = useState<string | null>(null);
+  // Shown only after auth-service confirmed the mail server accepted the email.
   const [notice, setNotice] = useState<string>(
-    `We sent a code to ${email}. It is valid for 5 minutes.`,
+    `We sent a code to ${email}. It is valid for ${minutesText(validMinutes)}.`,
   );
   const [resending, setResending] = useState(false);
   const secondsLeft = useSecondsUntil(resendAt);
@@ -101,11 +113,15 @@ function VerifyStep({
   });
   const { errors, isSubmitting, isSubmitSuccessful } = form.formState;
 
-  const onSubmit = form.handleSubmit(async (values) => {
-    setFormError(null);
-    const result = await registerCompleteAction(values);
-    setFormError(applyActionResult(form, result));
-  });
+  const onSubmit = form.handleSubmit(
+    async (values) => {
+      setFormError(null);
+      const result = await registerCompleteAction(values);
+      setFormError(applyActionResult(form, result));
+    },
+    // Invalid input: drop the previous server error so it is not shown next to the new field error.
+    () => setFormError(null),
+  );
 
   async function resend() {
     setResending(true);
@@ -114,7 +130,9 @@ function VerifyStep({
     setResending(false);
     if (result.ok) {
       onResent(result.data.resendAfterSeconds);
-      setNotice(`A new code is on its way to ${email}.`);
+      setNotice(
+        `We sent a new code to ${email}. It is valid for ${minutesText(result.data.validMinutes)}.`,
+      );
     } else {
       setFormError(result.error);
     }
@@ -125,14 +143,7 @@ function VerifyStep({
       {formError ? <Alert tone="error">{formError}</Alert> : <Alert tone="info">{notice}</Alert>}
       <input type="hidden" {...form.register('email')} />
       <FormField label="6-digit code" error={errors.otp?.message}>
-        <Input
-          autoComplete="one-time-code"
-          inputMode="numeric"
-          maxLength={6}
-          autoFocus
-          className="num tracking-[0.4em]"
-          {...form.register('otp')}
-        />
+        <CodeInput autoFocus {...form.register('otp')} />
       </FormField>
       <FormField
         label="Password"
@@ -162,6 +173,10 @@ function VerifyStep({
       </div>
     </form>
   );
+}
+
+function minutesText(minutes: number): string {
+  return minutes === 1 ? '1 minute' : `${minutes} minutes`;
 }
 
 function useSecondsUntil(deadline: number): number {

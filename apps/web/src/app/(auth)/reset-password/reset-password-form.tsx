@@ -3,6 +3,7 @@
 import { resetPasswordSchema } from '@algotrade/domain/auth';
 import { Alert } from '@algotrade/ui/alert';
 import { Button } from '@algotrade/ui/button';
+import { CodeInput } from '@algotrade/ui/code-input';
 import { FormField } from '@algotrade/ui/form-field';
 import { Input } from '@algotrade/ui/input';
 import { PasswordInput } from '@algotrade/ui/password-input';
@@ -27,11 +28,15 @@ export function ResetPasswordForm({ email }: { email: string }) {
   });
   const { errors, isSubmitting, isSubmitSuccessful } = form.formState;
 
-  const onSubmit = form.handleSubmit(async (values) => {
-    setFormError(null);
-    const result = await resetPasswordAction(values);
-    setFormError(applyActionResult(form, result));
-  });
+  const onSubmit = form.handleSubmit(
+    async (values) => {
+      setFormError(null);
+      const result = await resetPasswordAction(values);
+      setFormError(applyActionResult(form, result));
+    },
+    // Invalid input: drop the previous server error so it is not shown next to the new field error.
+    () => setFormError(null),
+  );
 
   return (
     <form onSubmit={onSubmit} noValidate className="grid gap-4">
@@ -49,14 +54,7 @@ export function ResetPasswordForm({ email }: { email: string }) {
         </FormField>
       )}
       <FormField label="6-digit code" error={errors.token?.message}>
-        <Input
-          autoComplete="one-time-code"
-          inputMode="numeric"
-          maxLength={6}
-          autoFocus
-          className="num tracking-[0.4em]"
-          {...form.register('token')}
-        />
+        <CodeInput autoFocus {...form.register('token')} />
       </FormField>
       <FormField
         label="New password"

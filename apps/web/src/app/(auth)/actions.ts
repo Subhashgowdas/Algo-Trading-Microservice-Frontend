@@ -52,17 +52,29 @@ export async function loginAction(input: unknown, next?: string): Promise<Action
   redirect(safeReturnPath(next) as '/app');
 }
 
+/** auth-service answers only after the mail server accepted the email; this is its failure. */
+const EMAIL_NOT_SENT =
+  "We couldn't send a code to this email. Check the address, then try again in a few minutes.";
+
 export async function registerStartAction(
   input: unknown,
-): Promise<ActionResult<{ email: string; resendAfterSeconds: number }>> {
+): Promise<ActionResult<{ email: string; resendAfterSeconds: number; validMinutes: number }>> {
   const parsed = registerStartSchema.safeParse(input);
   if (!parsed.success) return invalid(parsed.error);
   try {
     const result = await auth.registerStart(parsed.data.email, await clientInfo());
-    return ok({ email: parsed.data.email, resendAfterSeconds: result.resendAfterSeconds ?? 60 });
+    const validMinutes = result.codeExpiresAt
+      ? Math.max(1, Math.round((result.codeExpiresAt - Date.now()) / 60_000))
+      : 5;
+    return ok({
+      email: parsed.data.email,
+      resendAfterSeconds: result.resendAfterSeconds ?? 60,
+      validMinutes,
+    });
   } catch (error) {
     return failed(error, {
       [ProblemCode.EmailAlreadyRegistered]: 'This email already has an account. Sign in instead.',
+      [ProblemCode.EmailUnavailable]: EMAIL_NOT_SENT,
     });
   }
 }
@@ -76,7 +88,7 @@ export async function registerCompleteAction(input: unknown): Promise<ActionResu
     await signIn(email, password);
   } catch (error) {
     return failed(error, {
-      [ProblemCode.InvalidOtp]:
+      [ProblemCode.InvalidCode]:
         'That code is wrong or has expired. Check the email or ask for a new code.',
       [ProblemCode.WeakPassword]:
         'Choose a stronger password: longer, and not a common word or pattern.',
@@ -95,6 +107,7 @@ export async function forgotPasswordAction(
   } catch (error) {
     return failed(error, {
       [ProblemCode.EmailNotRegistered]: 'No account uses this email.',
+      [ProblemCode.EmailUnavailable]: EMAIL_NOT_SENT,
     });
   }
   return ok({ email: parsed.data.email });
@@ -108,7 +121,7 @@ export async function resetPasswordAction(input: unknown): Promise<ActionResult>
     await auth.resetPassword({ email, token, newPassword }, await clientInfo());
   } catch (error) {
     return failed(error, {
-      [ProblemCode.InvalidOtp]: 'That code is wrong or has expired. Ask for a new code.',
+      [ProblemCode.InvalidCode]: 'That code is wrong or has expired. Ask for a new code.',
       [ProblemCode.WeakPassword]:
         'Choose a stronger password: longer, and not a common word or pattern.',
     });
