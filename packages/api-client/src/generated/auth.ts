@@ -248,7 +248,7 @@ export interface components {
             /** Format: date-time */
             createdAt?: string;
             email?: string;
-            role?: string;
+            roles?: string[];
         };
     };
     responses: never;

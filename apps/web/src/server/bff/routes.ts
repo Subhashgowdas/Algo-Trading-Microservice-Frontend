@@ -15,6 +15,9 @@ interface RouteRule {
 
 const UUID = '([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})';
 const BROKER = '([A-Za-z0-9_-]{1,32})';
+const VERSION = '([0-9]{1,9})';
+const ROLE = '(ROLE_[A-Z][A-Z0-9_]{1,44})';
+const USER_ID = '([0-9]{1,18})';
 
 const RULES: RouteRule[] = [
   { method: 'GET', pattern: /^users\/me$/, upstream: 'auth', to: () => '/api/users/me' },
@@ -61,6 +64,78 @@ const RULES: RouteRule[] = [
     pattern: new RegExp(`^broker-accounts/${BROKER}/session$`),
     upstream: 'broker',
     to: (b) => `/api/v1/broker/accounts/${b}/session`,
+  },
+  // Broker catalogue admin (broker-service requires scope broker:admin on all of these).
+  {
+    method: 'GET',
+    pattern: /^admin\/brokers$/,
+    upstream: 'broker',
+    to: () => '/api/v1/admin/brokers',
+  },
+  {
+    method: 'POST',
+    pattern: /^admin\/brokers\/validate$/,
+    upstream: 'broker',
+    to: () => '/api/v1/admin/brokers/validate',
+  },
+  {
+    method: 'GET',
+    pattern: new RegExp(`^admin/brokers/${BROKER}$`),
+    upstream: 'broker',
+    to: (b) => `/api/v1/admin/brokers/${b}`,
+  },
+  {
+    method: 'POST',
+    pattern: new RegExp(`^admin/brokers/${BROKER}/publish$`),
+    upstream: 'broker',
+    to: (b) => `/api/v1/admin/brokers/${b}/publish`,
+  },
+  {
+    method: 'GET',
+    pattern: new RegExp(`^admin/brokers/${BROKER}/history$`),
+    upstream: 'broker',
+    to: (b) => `/api/v1/admin/brokers/${b}/history`,
+  },
+  {
+    method: 'GET',
+    pattern: new RegExp(`^admin/brokers/${BROKER}/history/${VERSION}$`),
+    upstream: 'broker',
+    to: (b, v) => `/api/v1/admin/brokers/${b}/history/${v}`,
+  },
+  {
+    method: 'POST',
+    pattern: new RegExp(`^admin/brokers/${BROKER}/history/${VERSION}/republish$`),
+    upstream: 'broker',
+    to: (b, v) => `/api/v1/admin/brokers/${b}/history/${v}/republish`,
+  },
+  // Roles admin (auth-service requires scope roles:manage on all of these).
+  {
+    method: 'GET',
+    pattern: /^admin\/permissions$/,
+    upstream: 'auth',
+    to: () => '/api/admin/permissions',
+  },
+  { method: 'GET', pattern: /^admin\/roles$/, upstream: 'auth', to: () => '/api/admin/roles' },
+  { method: 'POST', pattern: /^admin\/roles$/, upstream: 'auth', to: () => '/api/admin/roles' },
+  {
+    method: 'PUT',
+    pattern: new RegExp(`^admin/roles/${ROLE}$`),
+    upstream: 'auth',
+    to: (r) => `/api/admin/roles/${r}`,
+  },
+  {
+    method: 'DELETE',
+    pattern: new RegExp(`^admin/roles/${ROLE}$`),
+    upstream: 'auth',
+    to: (r) => `/api/admin/roles/${r}`,
+  },
+  // ?email= is passed through by the proxy with the query string.
+  { method: 'GET', pattern: /^admin\/users$/, upstream: 'auth', to: () => '/api/admin/users' },
+  {
+    method: 'PUT',
+    pattern: new RegExp(`^admin/users/${USER_ID}/roles$`),
+    upstream: 'auth',
+    to: (id) => `/api/admin/users/${id}/roles`,
   },
 ];
 

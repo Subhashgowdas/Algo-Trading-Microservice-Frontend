@@ -37,3 +37,40 @@ describe('BFF route allowlist', () => {
     expect(resolveRoute('DELETE', ['brokers'])).toBe('method');
   });
 });
+
+describe('broker catalogue admin routes', () => {
+  it('maps the admin API', () => {
+    expect(resolveRoute('POST', ['admin', 'brokers', 'validate'])).toEqual({
+      upstream: 'broker',
+      path: '/api/v1/admin/brokers/validate',
+    });
+    expect(
+      resolveRoute('POST', ['admin', 'brokers', 'ZERODHA', 'history', '3', 'republish']),
+    ).toEqual({
+      upstream: 'broker',
+      path: '/api/v1/admin/brokers/ZERODHA/history/3/republish',
+    });
+  });
+
+  it('refuses a version that is not a number', () => {
+    expect(resolveRoute('GET', ['admin', 'brokers', 'ZERODHA', 'history', 'latest'])).toBeNull();
+  });
+});
+
+describe('roles admin routes', () => {
+  it('maps the roles API to auth-service', () => {
+    expect(resolveRoute('PUT', ['admin', 'roles', 'ROLE_TRADER'])).toEqual({
+      upstream: 'auth',
+      path: '/api/admin/roles/ROLE_TRADER',
+    });
+    expect(resolveRoute('PUT', ['admin', 'users', '42', 'roles'])).toEqual({
+      upstream: 'auth',
+      path: '/api/admin/users/42/roles',
+    });
+  });
+
+  it('refuses role codes and user ids of the wrong shape', () => {
+    expect(resolveRoute('DELETE', ['admin', 'roles', 'role_trader'])).toBeNull();
+    expect(resolveRoute('PUT', ['admin', 'users', 'me', 'roles'])).toBeNull();
+  });
+});
