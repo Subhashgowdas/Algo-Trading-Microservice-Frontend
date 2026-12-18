@@ -1,6 +1,10 @@
 'use client';
 
-import { registerCompleteSchema, registerStartSchema } from '@algotrade/domain/auth';
+import {
+  registerCompleteSchema,
+  registerStartSchema,
+  type SignupRole,
+} from '@algotrade/domain/auth';
 import { Alert } from '@algotrade/ui/alert';
 import { Button } from '@algotrade/ui/button';
 import { CodeInput } from '@algotrade/ui/code-input';
@@ -20,7 +24,7 @@ type StartValues = z.input<typeof registerStartSchema>;
 type CompleteValues = z.input<typeof registerCompleteSchema>;
 
 /** Step 1: email, a code is sent. Step 2: code and password; the account is created and signed in. */
-export function RegisterForm() {
+export function RegisterForm({ roles }: { roles: SignupRole[] }) {
   const [email, setEmail] = useState<string | null>(null);
   const [validMinutes, setValidMinutes] = useState(5);
   const [resendAt, setResendAt] = useState(0);
@@ -36,6 +40,7 @@ export function RegisterForm() {
   ) : (
     <VerifyStep
       email={email}
+      roles={roles}
       validMinutes={validMinutes}
       resendAt={resendAt}
       onResent={(resendAfter) => setResendAt(Date.now() + resendAfter * 1000)}
@@ -87,12 +92,14 @@ function EmailStep({
 
 function VerifyStep({
   email,
+  roles,
   validMinutes,
   resendAt,
   onResent,
   onChangeEmail,
 }: {
   email: string;
+  roles: SignupRole[];
   validMinutes: number;
   resendAt: number;
   onResent: (resendAfterSeconds: number) => void;
@@ -107,7 +114,7 @@ function VerifyStep({
   const secondsLeft = useSecondsUntil(resendAt);
   const form = useForm<CompleteValues, unknown, z.output<typeof registerCompleteSchema>>({
     resolver: zodResolver(registerCompleteSchema),
-    defaultValues: { email, otp: '', password: '', confirmPassword: '' },
+    defaultValues: { email, otp: '', password: '', confirmPassword: '', role: roles[0]?.code },
     mode: 'onSubmit', // no errors while the user is still moving between fields
     reValidateMode: 'onChange',
   });
@@ -155,6 +162,37 @@ function VerifyStep({
       <FormField label="Confirm password" error={errors.confirmPassword?.message}>
         <PasswordInput autoComplete="new-password" {...form.register('confirmPassword')} />
       </FormField>
+      {roles.length > 1 ? (
+        <fieldset className="grid gap-2">
+          <legend className="mb-1 text-xs font-medium text-fg-muted">I am signing up as</legend>
+          {roles.map((role) => (
+            <label
+              key={role.code}
+              className="flex items-start gap-3 rounded-md border border-border px-3 py-2 text-sm hover:border-border-strong has-[:checked]:border-accent"
+            >
+              <input
+                type="radio"
+                value={role.code}
+                className="mt-0.5 size-4 accent-[var(--color-accent)]"
+                {...form.register('role')}
+              />
+              <span className="grid gap-0.5">
+                <span className="font-medium">{role.name}</span>
+                {role.description ? (
+                  <span className="text-fg-muted">{role.description}</span>
+                ) : null}
+              </span>
+            </label>
+          ))}
+          {errors.role?.message ? (
+            <p role="alert" className="text-xs text-down">
+              {errors.role.message}
+            </p>
+          ) : null}
+        </fieldset>
+      ) : (
+        <input type="hidden" {...form.register('role')} />
+      )}
       <Button type="submit" size="lg" loading={isSubmitting || (isSubmitSuccessful && !formError)}>
         Create account
       </Button>

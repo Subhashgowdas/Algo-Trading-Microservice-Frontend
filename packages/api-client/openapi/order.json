@@ -1,0 +1,1648 @@
+{
+  "components": {
+    "schemas": {
+      "AccountView": {
+        "properties": {
+          "capital": {
+            "type": "number"
+          },
+          "cash": {
+            "type": "number"
+          },
+          "startingCapital": {
+            "type": "number"
+          }
+        },
+        "type": "object"
+      },
+      "Check": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "layer": {
+            "enum": [
+              "SAFETY",
+              "INSTRUMENT",
+              "CAPITAL",
+              "PLAN",
+              "BEHAVIOUR"
+            ],
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "passed": {
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "Decision": {
+        "properties": {
+          "approved": {
+            "type": "boolean"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/Check"
+            },
+            "type": "array"
+          },
+          "entryPrice": {
+            "type": "number"
+          },
+          "quantity": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "riskAmount": {
+            "type": "number"
+          }
+        },
+        "type": "object"
+      },
+      "DefinitionView": {
+        "properties": {
+          "category": {
+            "enum": [
+              "RISK",
+              "EXPOSURE",
+              "BEHAVIOUR",
+              "STRATEGY",
+              "EXECUTION"
+            ],
+            "type": "string"
+          },
+          "choices": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "defaultValue": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "displayOrder": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "guardMax": {
+            "type": "number"
+          },
+          "guardMin": {
+            "type": "number"
+          },
+          "key": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "loosening": {
+            "enum": [
+              "UP",
+              "DOWN",
+              "NONE"
+            ],
+            "type": "string"
+          },
+          "maxValue": {
+            "type": "number"
+          },
+          "minValue": {
+            "type": "number"
+          },
+          "scopeType": {
+            "enum": [
+              "GLOBAL",
+              "BROKER"
+            ],
+            "type": "string"
+          },
+          "traderOverridable": {
+            "type": "boolean"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "valueType": {
+            "enum": [
+              "DECIMAL",
+              "INTEGER",
+              "BOOLEAN",
+              "CHOICE"
+            ],
+            "type": "string"
+          },
+          "version": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "DisciplineStatus": {
+        "properties": {
+          "cooldownUntil": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "dailyLossLimit": {
+            "type": "number"
+          },
+          "dailyLossRemaining": {
+            "type": "number"
+          },
+          "deployableCapital": {
+            "type": "number"
+          },
+          "entriesToday": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "halted": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "lossStreakStop": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "lossStreakToday": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "maxEntriesPerDay": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "maxOpenPositions": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "openPositions": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "riskPerTrade": {
+            "type": "number"
+          },
+          "weeklyLossLimit": {
+            "type": "number"
+          },
+          "weeklyLossRemaining": {
+            "type": "number"
+          }
+        },
+        "type": "object"
+      },
+      "EventView": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "orderId": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "orderStatus": {
+            "enum": [
+              "PENDING_SEND",
+              "OPEN",
+              "UNKNOWN",
+              "FILLED",
+              "CANCELLED",
+              "REJECTED"
+            ],
+            "type": "string"
+          },
+          "planStatus": {
+            "enum": [
+              "REJECTED",
+              "PENDING_ENTRY",
+              "OPEN",
+              "CLOSED",
+              "CANCELLED",
+              "FAILED"
+            ],
+            "type": "string"
+          },
+          "price": {
+            "type": "number"
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "HistoryEntry": {
+        "properties": {
+          "changedBy": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "effectiveFrom": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "key": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "scope": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "JournalCheck": {
+        "properties": {
+          "consistent": {
+            "type": "boolean"
+          },
+          "differences": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "replayedStatus": {
+            "enum": [
+              "REJECTED",
+              "PENDING_ENTRY",
+              "OPEN",
+              "CLOSED",
+              "CANCELLED",
+              "FAILED"
+            ],
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "KillSwitchBody": {
+        "properties": {
+          "reason": {
+            "maxLength": 300,
+            "minLength": 0,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "KillSwitchView": {
+        "properties": {
+          "engagedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "on": {
+            "type": "boolean"
+          },
+          "platformOn": {
+            "type": "boolean"
+          },
+          "platformReason": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "releaseAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "OrderView": {
+        "properties": {
+          "brokerOrderId": {
+            "type": "string"
+          },
+          "cancelRequested": {
+            "type": "boolean"
+          },
+          "fillPrice": {
+            "type": "number"
+          },
+          "filledAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "limitPrice": {
+            "type": "number"
+          },
+          "quantity": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "role": {
+            "enum": [
+              "ENTRY",
+              "STOP",
+              "TARGET",
+              "EXIT"
+            ],
+            "type": "string"
+          },
+          "side": {
+            "enum": [
+              "BUY",
+              "SELL"
+            ],
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "PENDING_SEND",
+              "OPEN",
+              "UNKNOWN",
+              "FILLED",
+              "CANCELLED",
+              "REJECTED"
+            ],
+            "type": "string"
+          },
+          "statusMessage": {
+            "type": "string"
+          },
+          "tag": {
+            "type": "string"
+          },
+          "triggerPrice": {
+            "type": "number"
+          },
+          "type": {
+            "enum": [
+              "MARKET",
+              "LIMIT",
+              "SL_M"
+            ],
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "OverridableRequest": {
+        "properties": {
+          "traderOverridable": {
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "Pending": {
+        "properties": {
+          "effectiveFrom": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "PlanBody": {
+        "properties": {
+          "brokerCode": {
+            "maxLength": 30,
+            "minLength": 0,
+            "type": "string"
+          },
+          "clientKey": {
+            "pattern": "[A-Za-z0-9_-]{8,64}",
+            "type": "string"
+          },
+          "entryPrice": {
+            "exclusiveMinimum": 0,
+            "type": "number"
+          },
+          "entryType": {
+            "enum": [
+              "MARKET",
+              "LIMIT"
+            ],
+            "type": "string"
+          },
+          "instrument": {
+            "maxLength": 50,
+            "minLength": 0,
+            "type": "string"
+          },
+          "quantity": {
+            "format": "int32",
+            "maximum": 10000000,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "reason": {
+            "maxLength": 500,
+            "minLength": 0,
+            "type": "string"
+          },
+          "side": {
+            "enum": [
+              "LONG",
+              "SHORT"
+            ],
+            "type": "string"
+          },
+          "stopPrice": {
+            "exclusiveMinimum": 0,
+            "type": "number"
+          },
+          "targetPrice": {
+            "exclusiveMinimum": 0,
+            "type": "number"
+          }
+        },
+        "required": [
+          "entryType",
+          "instrument",
+          "side",
+          "stopPrice",
+          "targetPrice"
+        ],
+        "type": "object"
+      },
+      "PlanView": {
+        "properties": {
+          "brokerCode": {
+            "type": "string"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/Check"
+            },
+            "type": "array"
+          },
+          "closedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "entryFillPrice": {
+            "type": "number"
+          },
+          "entryFilledAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "entryPrice": {
+            "type": "number"
+          },
+          "entryType": {
+            "enum": [
+              "MARKET",
+              "LIMIT"
+            ],
+            "type": "string"
+          },
+          "exitPrice": {
+            "type": "number"
+          },
+          "exitReason": {
+            "enum": [
+              "STOP",
+              "TARGET",
+              "MANUAL",
+              "NO_STOP"
+            ],
+            "type": "string"
+          },
+          "exitRequested": {
+            "type": "boolean"
+          },
+          "id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "instrument": {
+            "type": "string"
+          },
+          "orders": {
+            "items": {
+              "$ref": "#/components/schemas/OrderView"
+            },
+            "type": "array"
+          },
+          "quantity": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "realizedPnl": {
+            "type": "number"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "riskAmount": {
+            "type": "number"
+          },
+          "side": {
+            "enum": [
+              "LONG",
+              "SHORT"
+            ],
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "REJECTED",
+              "PENDING_ENTRY",
+              "OPEN",
+              "CLOSED",
+              "CANCELLED",
+              "FAILED"
+            ],
+            "type": "string"
+          },
+          "statusMessage": {
+            "type": "string"
+          },
+          "stopPrice": {
+            "type": "number"
+          },
+          "targetPrice": {
+            "type": "number"
+          }
+        },
+        "type": "object"
+      },
+      "PriceItem": {
+        "properties": {
+          "instrument": {
+            "maxLength": 50,
+            "minLength": 0,
+            "type": "string"
+          },
+          "price": {
+            "exclusiveMinimum": 0,
+            "type": "number"
+          }
+        },
+        "required": [
+          "instrument",
+          "price"
+        ],
+        "type": "object"
+      },
+      "PricesBody": {
+        "properties": {
+          "prices": {
+            "items": {
+              "$ref": "#/components/schemas/PriceItem"
+            },
+            "maxItems": 50,
+            "minItems": 0,
+            "type": "array"
+          }
+        },
+        "required": [
+          "prices"
+        ],
+        "type": "object"
+      },
+      "Quote": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "instrument": {
+            "type": "string"
+          },
+          "lastPrice": {
+            "type": "number"
+          }
+        },
+        "type": "object"
+      },
+      "ResetBody": {
+        "properties": {
+          "startingCapital": {
+            "maximum": 1000000000,
+            "minimum": 10000,
+            "type": "number"
+          }
+        },
+        "required": [
+          "startingCapital"
+        ],
+        "type": "object"
+      },
+      "ScopeValue": {
+        "properties": {
+          "inherited": {
+            "type": "string"
+          },
+          "inheritedSource": {
+            "enum": [
+              "USER",
+              "PLATFORM",
+              "DEFAULT"
+            ],
+            "type": "string"
+          },
+          "ownValue": {
+            "type": "string"
+          },
+          "pending": {
+            "$ref": "#/components/schemas/Pending"
+          },
+          "scope": {
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "USER",
+              "PLATFORM",
+              "DEFAULT"
+            ],
+            "type": "string"
+          },
+          "sourceScope": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "SetValueRequest": {
+        "properties": {
+          "reason": {
+            "maxLength": 300,
+            "minLength": 0,
+            "type": "string"
+          },
+          "scope": {
+            "maxLength": 30,
+            "minLength": 0,
+            "type": "string"
+          },
+          "value": {
+            "maxLength": 100,
+            "minLength": 0,
+            "type": "string"
+          }
+        },
+        "required": [
+          "value"
+        ],
+        "type": "object"
+      },
+      "SettingView": {
+        "properties": {
+          "definition": {
+            "$ref": "#/components/schemas/DefinitionView"
+          },
+          "scopes": {
+            "items": {
+              "$ref": "#/components/schemas/ScopeValue"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "StatusView": {
+        "properties": {
+          "account": {
+            "$ref": "#/components/schemas/AccountView"
+          },
+          "discipline": {
+            "$ref": "#/components/schemas/DisciplineStatus"
+          },
+          "killSwitch": {
+            "$ref": "#/components/schemas/KillSwitchView"
+          }
+        },
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "title": "OpenAPI definition",
+    "version": "v0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/admin/settings": {
+      "get": {
+        "operationId": "platform_1",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "brokers",
+            "required": false,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SettingView"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "admin-settings-controller"
+        ]
+      }
+    },
+    "/api/admin/settings/history": {
+      "get": {
+        "operationId": "history_1",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "key",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/HistoryEntry"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "admin-settings-controller"
+        ]
+      }
+    },
+    "/api/admin/settings/{key}": {
+      "delete": {
+        "operationId": "reset_1",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "scope",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettingView"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "admin-settings-controller"
+        ]
+      },
+      "put": {
+        "operationId": "set_1",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetValueRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettingView"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "admin-settings-controller"
+        ]
+      }
+    },
+    "/api/admin/settings/{key}/overridable": {
+      "put": {
+        "operationId": "overridable",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OverridableRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/DefinitionView"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "admin-settings-controller"
+        ]
+      }
+    },
+    "/api/admin/trading/kill-switch": {
+      "delete": {
+        "operationId": "release",
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/KillSwitchView"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "admin-trading-controller"
+        ]
+      },
+      "get": {
+        "operationId": "platform",
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/KillSwitchView"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "admin-trading-controller"
+        ]
+      },
+      "post": {
+        "operationId": "engage",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KillSwitchBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/KillSwitchView"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "admin-trading-controller"
+        ]
+      }
+    },
+    "/api/paper/account": {
+      "put": {
+        "operationId": "reset",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResetBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountView"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "paper-controller"
+        ]
+      }
+    },
+    "/api/paper/prices": {
+      "get": {
+        "operationId": "prices",
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Quote"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "paper-controller"
+        ]
+      },
+      "put": {
+        "operationId": "setPrices",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PricesBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Quote"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "paper-controller"
+        ]
+      }
+    },
+    "/api/settings/definitions": {
+      "get": {
+        "operationId": "definitions",
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/DefinitionView"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "settings-controller"
+        ]
+      }
+    },
+    "/api/settings/me": {
+      "get": {
+        "operationId": "mine",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "brokers",
+            "required": false,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SettingView"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "settings-controller"
+        ]
+      }
+    },
+    "/api/settings/me/history": {
+      "get": {
+        "operationId": "history",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "key",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/HistoryEntry"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "settings-controller"
+        ]
+      }
+    },
+    "/api/settings/me/{key}": {
+      "delete": {
+        "operationId": "clear",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "scope",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettingView"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "settings-controller"
+        ]
+      },
+      "put": {
+        "operationId": "set",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetValueRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettingView"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "settings-controller"
+        ]
+      }
+    },
+    "/api/trading/brokers": {
+      "get": {
+        "operationId": "brokers",
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "trading-controller"
+        ]
+      }
+    },
+    "/api/trading/kill-switch": {
+      "delete": {
+        "operationId": "releaseKillSwitch",
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/KillSwitchView"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "trading-controller"
+        ]
+      },
+      "get": {
+        "operationId": "killSwitch",
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/KillSwitchView"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "trading-controller"
+        ]
+      },
+      "post": {
+        "operationId": "engageKillSwitch",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KillSwitchBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/KillSwitchView"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "trading-controller"
+        ]
+      }
+    },
+    "/api/trading/plans": {
+      "get": {
+        "operationId": "plans",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "view",
+            "required": false,
+            "schema": {
+              "default": "TODAY",
+              "enum": [
+                "OPEN",
+                "TODAY",
+                "RECENT"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PlanView"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "trading-controller"
+        ]
+      },
+      "post": {
+        "operationId": "submit",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanView"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "trading-controller"
+        ]
+      }
+    },
+    "/api/trading/plans/check": {
+      "post": {
+        "operationId": "check",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/Decision"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "trading-controller"
+        ]
+      }
+    },
+    "/api/trading/plans/{id}": {
+      "get": {
+        "operationId": "plan",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanView"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "trading-controller"
+        ]
+      }
+    },
+    "/api/trading/plans/{id}/cancel": {
+      "post": {
+        "operationId": "cancel",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanView"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "trading-controller"
+        ]
+      }
+    },
+    "/api/trading/plans/{id}/events": {
+      "get": {
+        "operationId": "events",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/EventView"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "trading-controller"
+        ]
+      }
+    },
+    "/api/trading/plans/{id}/exit": {
+      "post": {
+        "operationId": "exit",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanView"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "trading-controller"
+        ]
+      }
+    },
+    "/api/trading/plans/{id}/journal-check": {
+      "get": {
+        "operationId": "journalCheck",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/JournalCheck"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "trading-controller"
+        ]
+      }
+    },
+    "/api/trading/status": {
+      "get": {
+        "operationId": "status",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "broker",
+            "required": false,
+            "schema": {
+              "maxLength": 30,
+              "minLength": 0,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/StatusView"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "trading-controller"
+        ]
+      }
+    }
+  }
+}

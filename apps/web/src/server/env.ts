@@ -14,6 +14,7 @@ const schema = z
     APP_ORIGIN: z.url().default('http://localhost:3000'),
     AUTH_SERVICE_URL: z.url().default('http://localhost:8081'),
     BROKER_SERVICE_URL: z.url().default('http://localhost:8082'),
+    ORDER_SERVICE_URL: z.url().default('http://localhost:8083'),
     REDIS_URL: z.string().min(1).default('redis://localhost:6379'),
     /** 32 random bytes, base64: `openssl rand -base64 32`. Encrypts session data in Redis. */
     SESSION_ENCRYPTION_KEY: z.string().optional(),
@@ -59,6 +60,7 @@ const schema = z
       appOrigin: new URL(env.APP_ORIGIN).origin,
       authServiceUrl: env.AUTH_SERVICE_URL.replace(/\/$/, ''),
       brokerServiceUrl: env.BROKER_SERVICE_URL.replace(/\/$/, ''),
+      orderServiceUrl: env.ORDER_SERVICE_URL.replace(/\/$/, ''),
       redisUrl: env.REDIS_URL,
       sessionKey: key,
       cookieSecure,

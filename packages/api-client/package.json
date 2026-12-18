@@ -9,7 +9,7 @@
   },
   "scripts": {
     "pull": "node scripts/pull.mjs",
-    "generate": "openapi-typescript openapi/auth.json -o src/generated/auth.ts && openapi-typescript openapi/broker.json -o src/generated/broker.ts",
+    "generate": "openapi-typescript openapi/auth.json -o src/generated/auth.ts && openapi-typescript openapi/broker.json -o src/generated/broker.ts && openapi-typescript openapi/order.json -o src/generated/order.ts",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit"
   },

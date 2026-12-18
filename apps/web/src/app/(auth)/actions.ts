@@ -82,9 +82,12 @@ export async function registerStartAction(
 export async function registerCompleteAction(input: unknown): Promise<ActionResult> {
   const parsed = registerCompleteSchema.safeParse(input);
   if (!parsed.success) return invalid(parsed.error);
-  const { email, otp, password } = parsed.data;
+  const { email, otp, password, role } = parsed.data;
   try {
-    await auth.registerComplete({ email, otp, password }, await clientInfo());
+    await auth.registerComplete(
+      { email, otp, password, role: role || undefined },
+      await clientInfo(),
+    );
     await signIn(email, password);
   } catch (error) {
     return failed(error, {
@@ -92,6 +95,7 @@ export async function registerCompleteAction(input: unknown): Promise<ActionResu
         'That code is wrong or has expired. Check the email or ask for a new code.',
       [ProblemCode.WeakPassword]:
         'Choose a stronger password: longer, and not a common word or pattern.',
+      ROLE_NOT_OFFERED: 'That account type is no longer offered. Reload the page and choose again.',
     });
   }
   redirect('/app');

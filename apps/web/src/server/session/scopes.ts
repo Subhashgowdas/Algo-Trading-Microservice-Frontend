@@ -25,6 +25,21 @@ export function isBrokerAdmin(session: Pick<WebSession, 'accessToken'>): boolean
   return scopesOf(session).has('broker:admin');
 }
 
+/** Sets the platform's trading defaults (permission settings:defaults). */
+export function canManageTradingDefaults(session: Pick<WebSession, 'accessToken'>): boolean {
+  return scopesOf(session).has('settings:defaults');
+}
+
+/** Sets their own trading rules on top of the defaults (permission settings:own). */
+export function canSetOwnTradingSettings(session: Pick<WebSession, 'accessToken'>): boolean {
+  return scopesOf(session).has('settings:own');
+}
+
+/** Plans and places trades, paper ones included (permission broker:trade). */
+export function canPlaceOrders(session: Pick<WebSession, 'accessToken'>): boolean {
+  return scopesOf(session).has('broker:trade');
+}
+
 /** Creates roles and assigns them (permission roles:manage, from any of the user's roles). */
 export function canManageRoles(session: Pick<WebSession, 'accessToken'>): boolean {
   return scopesOf(session).has('roles:manage');

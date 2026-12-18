@@ -47,6 +47,8 @@ export const registerCompleteSchema = z
     otp: otpSchema,
     password: newPasswordSchema,
     confirmPassword: z.string(),
+    /** A code from GET /api/auth/register/roles; empty means the platform's default role. */
+    role: z.string().max(50).optional(),
   })
   .refine((v) => v.password === v.confirmPassword, {
     path: ['confirmPassword'],
@@ -84,4 +86,11 @@ function hasControlCharacter(value: string): boolean {
     if (value.charCodeAt(i) < 0x20) return true;
   }
   return false;
+}
+
+/** A role a new user may choose at sign-up (auth-service GET /api/auth/register/roles). */
+export interface SignupRole {
+  code: string;
+  name: string;
+  description: string | null;
 }

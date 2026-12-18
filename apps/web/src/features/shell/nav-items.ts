@@ -21,7 +21,7 @@ export interface NavItem {
 export const NAV_ITEMS: NavItem[] = [
   { href: '/app', label: 'Overview', icon: LayoutDashboard },
   { href: '/app', label: 'Strategies', icon: Workflow, soon: true },
-  { href: '/app', label: 'Orders', icon: ListOrdered, soon: true },
+  { href: '/app/trading', label: 'Trading', icon: ListOrdered },
   { href: '/app', label: 'Portfolio', icon: BriefcaseBusiness, soon: true },
   { href: '/app/settings/brokers', label: 'Settings', icon: Settings, match: '/app/settings' },
 ];

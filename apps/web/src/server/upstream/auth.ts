@@ -1,6 +1,7 @@
 import 'server-only';
 
 import { createAuthClient, type AuthClient } from '@algotrade/api-client';
+import type { SignupRole } from '@algotrade/domain/auth';
 import { ApiError, toProblem } from '@algotrade/domain/problem';
 
 import { type ClientInfo, forwardHeaders } from '../client-info';
@@ -105,8 +106,19 @@ export async function registerStart(email: string, client: ClientInfo) {
   };
 }
 
+/** Roles a new user may choose (never an admin role). Empty when auth-service cannot be reached. */
+export async function signupRoles(): Promise<SignupRole[]> {
+  try {
+    const { data, response } = await auth().GET('/api/auth/register/roles');
+    return response.ok && Array.isArray(data) ? (data as SignupRole[]) : [];
+  } catch (error) {
+    console.warn('Could not load sign-up roles; the default role will be used', error);
+    return [];
+  }
+}
+
 export async function registerComplete(
-  input: { email: string; otp: string; password: string },
+  input: { email: string; otp: string; password: string; role?: string },
   client: ClientInfo,
 ): Promise<void> {
   const { error, response } = await auth().POST('/api/auth/register/complete', {

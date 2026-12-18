@@ -27,6 +27,7 @@ interface Role {
   permissions: string[];
   systemRole: boolean;
   defaultForNewUsers: boolean;
+  openForSignup: boolean;
   users: number;
   version: number;
 }
@@ -43,6 +44,9 @@ const keys = {
 };
 
 const NEW = '__new__';
+
+/** A role holding any of these is an admin role: auth-service never offers it at sign-up. */
+const ADMIN_PERMISSIONS = ['roles:manage', 'broker:admin', 'settings:defaults'];
 
 /**
  * Roles are named sets of permissions. Admins create them, choose their permissions, and assign
@@ -88,6 +92,7 @@ export function RolesAdmin() {
                   {r.name}
                   {r.defaultForNewUsers ? <Badge tone="accent">default</Badge> : null}
                   {r.systemRole ? <Badge>built-in</Badge> : null}
+                  {r.openForSignup ? <Badge>sign-up</Badge> : null}
                 </span>
                 <span className="text-xs text-fg-subtle">
                   <code>{r.code}</code> · {r.users} user{r.users === 1 ? '' : 's'} ·{' '}
@@ -148,6 +153,8 @@ function RoleEditor({
   const [description, setDescription] = useState(role?.description ?? '');
   const [granted, setGranted] = useState<Set<string>>(() => new Set(role?.permissions ?? []));
   const [isDefault, setIsDefault] = useState(role?.defaultForNewUsers ?? false);
+  const [isOpen, setIsOpen] = useState(role?.openForSignup ?? false);
+  const adminGrants = ADMIN_PERMISSIONS.filter((p) => granted.has(p));
 
   const refresh = () => queryClient.invalidateQueries({ queryKey: keys.roles });
 
@@ -158,6 +165,7 @@ function RoleEditor({
         description,
         permissions: [...granted],
         defaultForNewUsers: isDefault,
+        openForSignup: isOpen && adminGrants.length === 0,
       };
       return role
         ? bff<Role>(`admin/roles/${role.code}`, {
@@ -278,7 +286,25 @@ function RoleEditor({
             />
             Default role for new sign-ups
             {role?.defaultForNewUsers ? (
-              <span className="text-xs text-fg-subtle">(make another role the default to move it)</span>
+              <span className="text-xs text-fg-subtle">
+                (make another role the default to move it)
+              </span>
+            ) : null}
+          </label>
+
+          <label className="flex items-center gap-3 text-sm">
+            <input
+              type="checkbox"
+              className="size-4 accent-[var(--color-accent)]"
+              checked={isOpen && adminGrants.length === 0}
+              disabled={adminGrants.length > 0}
+              onChange={(e) => setIsOpen(e.target.checked)}
+            />
+            New users can choose this role at sign-up
+            {adminGrants.length > 0 ? (
+              <span className="text-xs text-fg-subtle">
+                (not while it holds {adminGrants.join(', ')})
+              </span>
             ) : null}
           </label>
 

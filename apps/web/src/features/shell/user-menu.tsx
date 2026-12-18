@@ -9,7 +9,16 @@ import {
   DropdownMenuTrigger,
 } from '@algotrade/ui/dropdown-menu';
 import { toast } from '@algotrade/ui/toaster';
-import { ChevronDown, DatabaseZap, KeyRound, Landmark, LogOut, ShieldCheck } from 'lucide-react';
+import {
+  ChevronDown,
+  DatabaseZap,
+  Gauge,
+  KeyRound,
+  Landmark,
+  LogOut,
+  ShieldCheck,
+  SlidersHorizontal,
+} from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useTransition } from 'react';
 
@@ -25,10 +34,12 @@ export function UserMenu({
   email,
   canEditBrokers = false,
   canManageRoles = false,
+  canManageTradingDefaults = false,
 }: {
   email: string;
   canEditBrokers?: boolean;
   canManageRoles?: boolean;
+  canManageTradingDefaults?: boolean;
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -78,6 +89,9 @@ export function UserMenu({
         <DropdownMenuItem onSelect={() => router.push('/app/settings/brokers')}>
           <Landmark aria-hidden /> Brokers
         </DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => router.push('/app/settings/trading')}>
+          <Gauge aria-hidden /> Trading rules
+        </DropdownMenuItem>
         <DropdownMenuItem onSelect={() => router.push('/app/settings/security')}>
           <ShieldCheck aria-hidden /> Security &amp; sessions
         </DropdownMenuItem>
@@ -89,6 +103,11 @@ export function UserMenu({
         {canManageRoles ? (
           <DropdownMenuItem onSelect={() => router.push('/app/admin/roles')}>
             <KeyRound aria-hidden /> Roles &amp; access (admin)
+          </DropdownMenuItem>
+        ) : null}
+        {canManageTradingDefaults ? (
+          <DropdownMenuItem onSelect={() => router.push('/app/admin/trading-defaults')}>
+            <SlidersHorizontal aria-hidden /> Trading defaults (admin)
           </DropdownMenuItem>
         ) : null}
         <DropdownMenuSeparator />

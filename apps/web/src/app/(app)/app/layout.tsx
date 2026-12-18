@@ -9,7 +9,7 @@ import { MarketClock } from '@/features/shell/market-clock';
 import { NavLinks } from '@/features/shell/nav-links';
 import { UserMenu } from '@/features/shell/user-menu';
 import { requireSession } from '@/server/session/current';
-import { canManageRoles, isBrokerAdmin } from '@/server/session/scopes';
+import { canManageRoles, canManageTradingDefaults, isBrokerAdmin } from '@/server/session/scopes';
 
 /** The persistent shell: it stays mounted while the user moves between workspaces. */
 export default function AppLayout({ children }: { children: ReactNode }) {
@@ -65,6 +65,7 @@ async function SignedInUser() {
         email={session.email}
         canEditBrokers={isBrokerAdmin(session)}
         canManageRoles={canManageRoles(session)}
+        canManageTradingDefaults={canManageTradingDefaults(session)}
       />
     </>
   );
