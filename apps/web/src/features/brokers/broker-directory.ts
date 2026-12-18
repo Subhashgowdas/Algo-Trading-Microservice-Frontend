@@ -18,7 +18,8 @@ const GUIDES: Record<string, BrokerGuide> = {
   },
 };
 
-export const UPCOMING_BROKERS = ['Fyers', 'Upstox', 'Angel One', 'Dhan', 'Groww'] as const;
+/** Next on the roadmap, in order. */
+export const UPCOMING_BROKERS = ['Fyers', 'Upstox', 'Dhan', 'Angel One'] as const;
 
 export function brokerGuide(code: string, fallbackName?: string): BrokerGuide {
   return (

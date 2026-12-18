@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation';
 
 import { AuthCard } from '@/features/auth/auth-card';
 import { getSession } from '@/server/session/current';
+import { signupRoles } from '@/server/upstream/auth';
 
 import { RegisterForm } from './register-form';
 
@@ -11,6 +12,7 @@ export const metadata: Metadata = { title: 'Create account' };
 
 export default async function RegisterPage() {
   if (await getSession()) redirect('/app');
+  const roles = await signupRoles();
   return (
     <AuthCard
       title="Create your account"
@@ -24,7 +26,7 @@ export default async function RegisterPage() {
         </>
       }
     >
-      <RegisterForm />
+      <RegisterForm roles={roles} />
     </AuthCard>
   );
 }

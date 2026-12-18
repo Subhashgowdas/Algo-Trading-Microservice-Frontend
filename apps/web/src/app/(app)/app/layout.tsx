@@ -3,10 +3,13 @@ import Link from 'next/link';
 import { type ReactNode, Suspense } from 'react';
 
 import { Logo } from '@/features/brand/logo';
+import { SessionBanner } from '@/features/brokers/session-banner';
+import { BrokerSessionWatch } from '@/features/brokers/session-watch';
 import { MarketClock } from '@/features/shell/market-clock';
 import { NavLinks } from '@/features/shell/nav-links';
 import { UserMenu } from '@/features/shell/user-menu';
 import { requireSession } from '@/server/session/current';
+import { canManageRoles, canManageTradingDefaults, isBrokerAdmin } from '@/server/session/scopes';
 
 /** The persistent shell: it stays mounted while the user moves between workspaces. */
 export default function AppLayout({ children }: { children: ReactNode }) {
@@ -30,12 +33,13 @@ export default function AppLayout({ children }: { children: ReactNode }) {
         <header className="sticky top-0 z-30 flex h-14 items-center gap-4 border-b border-border bg-bg/80 px-5 backdrop-blur-md">
           <Logo href="/app" className="md:hidden" />
           <MarketClock className="max-sm:hidden" />
-          <div className="ml-auto">
+          <div className="ml-auto flex items-center gap-3">
             <Suspense fallback={<Skeleton className="h-9 w-44 rounded-full" />}>
               <SignedInUser />
             </Suspense>
           </div>
         </header>
+        <SessionBanner />
         <main className="flex-1 px-5 py-8">{children}</main>
         <footer className="border-t border-border px-5 py-4 text-xs text-fg-subtle">
           <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-2">
@@ -54,5 +58,15 @@ export default function AppLayout({ children }: { children: ReactNode }) {
 
 async function SignedInUser() {
   const { session } = await requireSession();
-  return <UserMenu email={session.email} />;
+  return (
+    <>
+      <BrokerSessionWatch userId={session.userId} />
+      <UserMenu
+        email={session.email}
+        canEditBrokers={isBrokerAdmin(session)}
+        canManageRoles={canManageRoles(session)}
+        canManageTradingDefaults={canManageTradingDefaults(session)}
+      />
+    </>
+  );
 }

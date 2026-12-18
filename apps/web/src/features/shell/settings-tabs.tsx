@@ -7,6 +7,7 @@ import { usePathname } from 'next/navigation';
 
 const TABS: { href: Route; label: string }[] = [
   { href: '/app/settings/brokers', label: 'Brokers' },
+  { href: '/app/settings/trading', label: 'Trading rules' },
   { href: '/app/settings/security', label: 'Security' },
 ];
 

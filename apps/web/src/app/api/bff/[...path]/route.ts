@@ -41,7 +41,11 @@ async function handle(request: NextRequest, { params }: Context): Promise<Respon
     }
   }
 
-  const base = route.upstream === 'auth' ? env.authServiceUrl : env.brokerServiceUrl;
+  const base = {
+    auth: env.authServiceUrl,
+    broker: env.brokerServiceUrl,
+    order: env.orderServiceUrl,
+  }[route.upstream];
   const url = `${base}${route.path}${request.nextUrl.search}`;
   const requestId = request.headers.get('x-request-id');
 

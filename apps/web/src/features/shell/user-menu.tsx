@@ -9,7 +9,16 @@ import {
   DropdownMenuTrigger,
 } from '@algotrade/ui/dropdown-menu';
 import { toast } from '@algotrade/ui/toaster';
-import { ChevronDown, Landmark, LogOut, ShieldCheck } from 'lucide-react';
+import {
+  ChevronDown,
+  DatabaseZap,
+  Gauge,
+  KeyRound,
+  Landmark,
+  LogOut,
+  ShieldCheck,
+  SlidersHorizontal,
+} from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useTransition } from 'react';
 
@@ -17,8 +26,21 @@ import { logoutAction } from '@/app/actions/session';
 
 import { isActive, NAV_ITEMS } from './nav-items';
 
-/** Account menu: who is signed in, settings, sign out. On phones it also holds the navigation. */
-export function UserMenu({ email }: { email: string }) {
+/**
+ * Account menu: who is signed in, settings, sign out. On phones it also holds the navigation.
+ * Admin screens appear for the permissions the user's roles grant (the backend checks them on every call).
+ */
+export function UserMenu({
+  email,
+  canEditBrokers = false,
+  canManageRoles = false,
+  canManageTradingDefaults = false,
+}: {
+  email: string;
+  canEditBrokers?: boolean;
+  canManageRoles?: boolean;
+  canManageTradingDefaults?: boolean;
+}) {
   const router = useRouter();
   const pathname = usePathname();
   const [signingOut, startSignOut] = useTransition();
@@ -67,9 +89,27 @@ export function UserMenu({ email }: { email: string }) {
         <DropdownMenuItem onSelect={() => router.push('/app/settings/brokers')}>
           <Landmark aria-hidden /> Brokers
         </DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => router.push('/app/settings/trading')}>
+          <Gauge aria-hidden /> Trading rules
+        </DropdownMenuItem>
         <DropdownMenuItem onSelect={() => router.push('/app/settings/security')}>
           <ShieldCheck aria-hidden /> Security &amp; sessions
         </DropdownMenuItem>
+        {canEditBrokers ? (
+          <DropdownMenuItem onSelect={() => router.push('/app/admin/brokers')}>
+            <DatabaseZap aria-hidden /> Broker catalogue (admin)
+          </DropdownMenuItem>
+        ) : null}
+        {canManageRoles ? (
+          <DropdownMenuItem onSelect={() => router.push('/app/admin/roles')}>
+            <KeyRound aria-hidden /> Roles &amp; access (admin)
+          </DropdownMenuItem>
+        ) : null}
+        {canManageTradingDefaults ? (
+          <DropdownMenuItem onSelect={() => router.push('/app/admin/trading-defaults')}>
+            <SlidersHorizontal aria-hidden /> Trading defaults (admin)
+          </DropdownMenuItem>
+        ) : null}
         <DropdownMenuSeparator />
         <DropdownMenuItem
           disabled={signingOut}
