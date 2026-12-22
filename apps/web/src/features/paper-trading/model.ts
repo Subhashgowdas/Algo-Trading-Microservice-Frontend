@@ -13,8 +13,16 @@ export type EntryType = 'MARKET' | 'LIMIT';
 export type Layer = 'SAFETY' | 'INSTRUMENT' | 'CAPITAL' | 'PLAN' | 'BEHAVIOUR';
 export type PlanStatus = 'REJECTED' | 'PENDING_ENTRY' | 'OPEN' | 'CLOSED' | 'CANCELLED' | 'FAILED';
 export type OrderStatus = 'PENDING_SEND' | 'UNKNOWN' | 'OPEN' | 'FILLED' | 'CANCELLED' | 'REJECTED';
-export type ExitReason = 'STOP' | 'TARGET' | 'MANUAL' | 'NO_STOP';
+export type ExitReason = 'STOP' | 'TARGET' | 'MANUAL' | 'NO_STOP' | 'SQUARE_OFF';
 export type PlanList = 'OPEN' | 'TODAY' | 'RECENT';
+/** CNC delivery, MIS intraday, NRML futures and options overnight, MTF margin trading. */
+export type Product = 'CNC' | 'MIS' | 'NRML' | 'MTF';
+/**
+ * How an order is placed at the broker. A plan's entry is REGULAR, AMO, ICEBERG or GTT (Zerodha:
+ * it waits at the broker, up to a year, until the price reaches the entry).
+ */
+export type Variety = 'REGULAR' | 'AMO' | 'CO' | 'ICEBERG' | 'AUCTION' | 'GTT';
+export type Validity = 'DAY' | 'IOC' | 'TTL';
 
 export interface Check {
   code: string;
@@ -35,7 +43,7 @@ export interface OrderView {
   id: number;
   role: 'ENTRY' | 'STOP' | 'TARGET' | 'EXIT';
   side: 'BUY' | 'SELL';
-  type: 'MARKET' | 'LIMIT' | 'SL_M';
+  type: 'MARKET' | 'LIMIT' | 'SL' | 'SL_M';
   quantity: number;
   limitPrice: number | null;
   triggerPrice: number | null;
@@ -47,6 +55,45 @@ export interface OrderView {
   brokerOrderId: string | null;
   statusMessage: string | null;
   cancelRequested: boolean;
+  /** Changes sent to the broker for this order; Kite allows {@link MAX_MODIFICATIONS}. */
+  modifyCount: number;
+  /** A change is on its way: the old price holds until the broker shows the new one. */
+  changePending: boolean;
+}
+
+/** PENDING_SEND, UNKNOWN and ACTIVE are live: at the broker, or possibly so. */
+export type GttState =
+  'PENDING_SEND' | 'UNKNOWN' | 'ACTIVE' | 'TRIGGERED' | 'DELETED' | 'ENDED' | 'FAILED';
+
+/**
+ * A GTT of a plan at the broker: its entry (one trigger), or an open position's stop and target as
+ * one two-leg GTT (PROTECT: when one fires, the other stops).
+ */
+export interface GttView {
+  id: number;
+  planId: number;
+  brokerCode: string;
+  instrument: string;
+  role: 'ENTRY' | 'PROTECT';
+  /** The side of the orders it places. */
+  side: 'BUY' | 'SELL';
+  quantity: number;
+  product: Product;
+  /** ENTRY: the entry; PROTECT: the stop. */
+  triggerPrice: number;
+  limitPrice: number;
+  targetTrigger: number | null;
+  targetLimit: number | null;
+  lastPrice: number;
+  state: GttState;
+  brokerGttId: string | null;
+  /** The broker's word: active, triggered, expired, ... */
+  brokerStatus: string | null;
+  message: string | null;
+  firedLeg: 'ENTRY' | 'STOP' | 'TARGET' | null;
+  deleteRequested: boolean;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface PlanView {
@@ -60,7 +107,6 @@ export interface PlanView {
   targetPrice: number;
   quantity: number;
   riskAmount: number | null;
-  reason: string;
   status: PlanStatus;
   entryFillPrice: number | null;
   entryFilledAt: string | null;
@@ -75,6 +121,17 @@ export interface PlanView {
   statusMessage: string | null;
   /** An exit is under way: stop and target being cancelled, or the exit order out. */
   exitRequested: boolean;
+  /** The product of every order of the plan. */
+  product: Product;
+  /** How the entry was placed; stop, target and exit are always regular orders for the day. */
+  entryVariety: Variety;
+  entryValidity: Validity;
+  entryValidityMinutes: number | null;
+  icebergLegs: number | null;
+  /** Its GTTs, oldest first (none at a broker without them). */
+  gtts?: GttView[];
+  /** A conversion of the position to this product is on its way (null: none). */
+  convertTo?: Product | null;
 }
 
 export interface EventView {
@@ -147,7 +204,14 @@ export interface Ticket {
   targetPrice: string;
   /** Blank: the engine sizes the position to the tightest limit. */
   quantity: string;
-  reason: string;
+  /** Under "More". Blank product: the broker's default for the exchange (Zerodha: CNC, F&O NRML). */
+  product: Product | '';
+  variety: Variety;
+  validity: Validity;
+  /** TTL only: minutes, 1 to 375. */
+  validityMinutes: string;
+  /** Iceberg only: legs, 2 to 50. */
+  icebergLegs: string;
 }
 
 export const EMPTY_TICKET: Ticket = {
@@ -158,7 +222,11 @@ export const EMPTY_TICKET: Ticket = {
   stopPrice: '',
   targetPrice: '',
   quantity: '',
-  reason: '',
+  product: '',
+  variety: 'REGULAR',
+  validity: 'DAY',
+  validityMinutes: '',
+  icebergLegs: '',
 };
 
 export interface PlanBody {
@@ -171,9 +239,206 @@ export interface PlanBody {
   stopPrice: number;
   targetPrice: number;
   quantity?: number;
-  reason: string;
+  /** Left out: the broker's default (see {@link BrokerChoices.defaultProduct}). */
+  product?: Product;
+  /** Left out: REGULAR. */
+  variety?: Variety;
+  /** Left out: DAY. */
+  validity?: Validity;
+  validityMinutes?: number;
+  icebergLegs?: number;
   /** One per ticket: sending the same ticket twice (a double click, a retry) places one plan. */
   clientKey?: string;
+}
+
+/** How many times Kite lets one order be changed. */
+export const MAX_MODIFICATIONS = 25;
+
+/** A change to a plan's prices; only the prices that change are sent. */
+export type ChangeBody = {
+  entryPrice?: number;
+  stopPrice?: number;
+  targetPrice?: number;
+  clientKey: string;
+};
+
+/** Which prices a plan row may change now, and how many changes its orders have left. */
+export interface Changeable {
+  entry: boolean;
+  stop: boolean;
+  target: boolean;
+  /** Fewest changes left on the orders a change would touch; null when none is at the broker yet. */
+  left: number | null;
+  /** Why the button is off for now (a change or a cancel on its way), or null. */
+  wait: string | null;
+}
+
+/** What a plan may change: a waiting entry (its limit, stop, target) or an open position (stop, target). */
+export function changeable(
+  plan: Pick<PlanView, 'status' | 'entryType' | 'exitRequested' | 'orders'> &
+    Partial<Pick<PlanView, 'gtts' | 'entryVariety' | 'convertTo'>>,
+): Changeable | null {
+  const roles: OrderView['role'][] =
+    plan.status === 'PENDING_ENTRY' ? ['ENTRY'] : plan.status === 'OPEN' ? ['STOP', 'TARGET'] : [];
+  if (roles.length === 0 || plan.exitRequested) return null;
+  if (plan.convertTo)
+    return {
+      entry: false,
+      stop: true,
+      target: true,
+      left: null,
+      wait: `Being converted to ${plan.convertTo}: change the stop and target once that is done.`,
+    };
+  const gtt = gttFor(plan);
+  if (gtt !== undefined) {
+    // A GTT changes as a whole at the broker; the 25-change limit of an order does not apply.
+    let wait: string | null = null;
+    if (gtt === null)
+      wait = 'The GTT has fired: its order is at the exchange. Exit instead if needed.';
+    else if (gtt.deleteRequested) wait = 'The GTT is being deleted.';
+    else if (gtt.state !== 'ACTIVE') wait = 'Placing the GTT at the broker first.';
+    return {
+      entry: plan.status === 'PENDING_ENTRY' && plan.entryType === 'LIMIT',
+      stop: true,
+      target: true,
+      left: null,
+      wait,
+    };
+  }
+  const orders = plan.orders.filter((o) => roles.includes(o.role) && o.status === 'OPEN');
+  const left = orders.length
+    ? Math.max(0, Math.min(...orders.map((o) => MAX_MODIFICATIONS - o.modifyCount)))
+    : null;
+  let wait: string | null = null;
+  if (plan.orders.some((o) => o.changePending)) wait = 'A change is on its way to the broker.';
+  else if (plan.orders.some((o) => o.cancelRequested)) wait = 'A cancel is on its way.';
+  else if (plan.orders.some((o) => roles.includes(o.role) && isUnsettled(o)))
+    wait = 'Checking an order with the broker first.';
+  else if (left === 0) wait = `The broker allows ${MAX_MODIFICATIONS} changes per order.`;
+  return {
+    entry: plan.status === 'PENDING_ENTRY' && plan.entryType === 'LIMIT',
+    stop: true,
+    target: true,
+    left,
+    wait,
+  };
+}
+
+const LIVE_GTT: GttState[] = ['PENDING_SEND', 'UNKNOWN', 'ACTIVE'];
+
+/** The GTT may still be at the broker. */
+export function isLiveGtt(gtt: Pick<GttView, 'state'>): boolean {
+  return LIVE_GTT.includes(gtt.state);
+}
+
+/**
+ * The GTT that holds this plan's prices now: its entry GTT while it waits, its stop-and-target
+ * GTT once open. Null: it has fired (its order is at the exchange). Undefined: the plan's prices
+ * are held by orders, not a GTT.
+ */
+export function gttFor(
+  plan: Pick<PlanView, 'status'> & Partial<Pick<PlanView, 'gtts' | 'entryVariety' | 'orders'>>,
+): GttView | null | undefined {
+  const gtts = plan.gtts ?? [];
+  const role =
+    plan.status === 'PENDING_ENTRY' ? 'ENTRY' : plan.status === 'OPEN' ? 'PROTECT' : null;
+  if (role === null) return undefined;
+  const live = gtts.find((g) => g.role === role && isLiveGtt(g));
+  if (live) return live;
+  const fired = gtts.some((g) => g.role === role && g.state === 'TRIGGERED');
+  if (role === 'ENTRY') return plan.entryVariety === 'GTT' ? (fired ? null : undefined) : undefined;
+  // Open: a fired GTT whose order is still at the exchange; else day orders hold the prices.
+  const firedOrderLive =
+    fired &&
+    (plan.orders ?? []).some(
+      (o) => (o.role === 'STOP' || o.role === 'TARGET') && o.status === 'OPEN',
+    );
+  return firedOrderLive ? null : undefined;
+}
+
+export const GTT_STATE_LABEL: Record<GttState, string> = {
+  PENDING_SEND: 'Placing',
+  UNKNOWN: 'Checking',
+  ACTIVE: 'Active',
+  TRIGGERED: 'Triggered',
+  DELETED: 'Deleted',
+  ENDED: 'Ended',
+  FAILED: 'Not placed',
+};
+
+/** "Buy 10 when the price reaches 100" or "Stop 98 (limit 97) · Target 104", for a GTT row. */
+export function gttSummary(
+  gtt: Pick<
+    GttView,
+    'role' | 'side' | 'quantity' | 'triggerPrice' | 'limitPrice' | 'targetTrigger' | 'targetLimit'
+  >,
+): string {
+  if (gtt.role === 'ENTRY') {
+    const limit =
+      gtt.limitPrice === gtt.triggerPrice ? '' : ` (limit ${formatPrice(gtt.limitPrice)})`;
+    return `${gtt.side === 'BUY' ? 'Buy' : 'Sell'} ${gtt.quantity} when the price reaches ${formatPrice(gtt.triggerPrice)}${limit}`;
+  }
+  return `${gtt.side === 'BUY' ? 'Buy' : 'Sell'} ${gtt.quantity} at the stop ${formatPrice(gtt.triggerPrice)} (limit ${formatPrice(gtt.limitPrice)}) or the target ${formatPrice(gtt.targetTrigger)}`;
+}
+
+/** What the GTT is doing now, in a sentence, or null when nothing needs saying. */
+export function gttNote(
+  gtt: Pick<
+    GttView,
+    'state' | 'role' | 'firedLeg' | 'message' | 'brokerStatus' | 'deleteRequested'
+  >,
+): string | null {
+  if (gtt.deleteRequested && isLiveGtt(gtt)) return 'Being deleted at the broker.';
+  switch (gtt.state) {
+    case 'PENDING_SEND':
+      return 'Being placed at the broker.';
+    case 'UNKNOWN':
+      return 'No answer from the broker yet: looking for it, never placing it twice.';
+    case 'TRIGGERED':
+      return gtt.firedLeg === 'ENTRY'
+        ? 'Fired: the entry order is at the exchange.'
+        : `Fired at the ${gtt.firedLeg === 'TARGET' ? 'target' : 'stop'}.`;
+    case 'ENDED':
+      return `Ended at the broker${gtt.brokerStatus ? ` (${gtt.brokerStatus})` : ''}.`;
+    case 'FAILED':
+      return gtt.message ?? 'The broker did not take it.';
+    default:
+      return null;
+  }
+}
+
+/**
+ * The change to send from the form's text, keeping only the prices that differ from the plan;
+ * or what is wrong with it.
+ */
+export function changeBody(
+  plan: Pick<PlanView, 'entryPrice' | 'stopPrice' | 'targetPrice'>,
+  can: Pick<Changeable, 'entry' | 'stop' | 'target'>,
+  form: { entry: string; stop: string; target: string },
+  clientKey: string,
+): { ok: true; body: ChangeBody } | { ok: false; error: string } {
+  const body: ChangeBody = { clientKey };
+  const fields = [
+    ['entry', 'entryPrice', 'Entry price', plan.entryPrice],
+    ['stop', 'stopPrice', 'Stop loss', plan.stopPrice],
+    ['target', 'targetPrice', 'Target', plan.targetPrice],
+  ] as const;
+  for (const [key, name, label, current] of fields) {
+    if (!can[key]) continue;
+    const text = form[key].trim();
+    if (text === '') return { ok: false, error: `${label} is empty.` };
+    const value = Number(text);
+    if (!Number.isFinite(value) || value <= 0)
+      return { ok: false, error: `${label} must be a price above 0.` };
+    if (current === null || value !== current) body[name] = value;
+  }
+  if (
+    body.entryPrice === undefined &&
+    body.stopPrice === undefined &&
+    body.targetPrice === undefined
+  )
+    return { ok: false, error: 'Nothing changed.' };
+  return { ok: true, body };
 }
 
 /** A fresh idempotency key for a ticket: 8-64 of [A-Za-z0-9_-], as order-service accepts. */
@@ -216,7 +481,6 @@ export function toBody(ticket: Ticket, brokerCode: string = PAPER): PlanBody | n
     entryType: ticket.entryType,
     stopPrice: stop,
     targetPrice: target,
-    reason: ticket.reason.trim(),
   };
   if (ticket.entryType === 'LIMIT') {
     const entry = price(ticket.entryPrice);
@@ -228,7 +492,139 @@ export function toBody(ticket: Ticket, brokerCode: string = PAPER): PlanBody | n
     if (!/^\d{1,8}$/.test(qty) || Number(qty) < 1) return null;
     body.quantity = Number(qty);
   }
+  if (moreProblems(ticket).length > 0) return null;
+  if (ticket.product !== '') body.product = ticket.product;
+  if (ticket.variety !== 'REGULAR') body.variety = ticket.variety;
+  if (ticket.variety === 'ICEBERG') body.icebergLegs = Number(ticket.icebergLegs.trim());
+  if (ticket.validity !== 'DAY') body.validity = ticket.validity;
+  if (ticket.validity === 'TTL') body.validityMinutes = Number(ticket.validityMinutes.trim());
   return body;
+}
+
+// ------------------------------------------------------------------ product, variety, validity
+
+/** What a broker lets a plan's entry choose (GET /api/trading/brokers/{code}/choices). */
+export interface BrokerChoices {
+  brokerCode: string;
+  /** Paper: the choices are recorded but change nothing. */
+  simulated: boolean;
+  products: Product[];
+  /** The product used when none is chosen, by exchange (NSE, NFO, ...). */
+  defaultProduct: Record<string, Product>;
+  varieties: Variety[];
+  validities: Validity[];
+  note: string | null;
+}
+
+export const PRODUCT_LABEL: Record<Product, string> = {
+  CNC: 'Delivery (CNC)',
+  MIS: 'Intraday (MIS)',
+  NRML: 'Overnight F&O (NRML)',
+  MTF: 'Margin (MTF)',
+};
+
+export const VARIETY_LABEL: Record<Variety, string> = {
+  REGULAR: 'Regular',
+  AMO: 'After market (AMO)',
+  CO: 'Cover (CO)',
+  ICEBERG: 'Iceberg',
+  AUCTION: 'Auction',
+  GTT: 'GTT (good till triggered)',
+};
+
+export const VALIDITY_LABEL: Record<Validity, string> = {
+  DAY: 'Day',
+  IOC: 'Immediate or cancel (IOC)',
+  TTL: 'Minutes (TTL)',
+};
+
+export const MAX_TTL_MINUTES = 375;
+export const MIN_ICEBERG_LEGS = 2;
+export const MAX_ICEBERG_LEGS = 50;
+
+function whole(text: string): number | null {
+  const t = text.trim();
+  return /^\d{1,4}$/.test(t) ? Number(t) : null;
+}
+
+/** What is missing or out of range under "More"; empty when it can be sent. */
+export function moreProblems(ticket: Ticket): string[] {
+  const problems: string[] = [];
+  if (ticket.variety === 'GTT') {
+    if (ticket.entryType !== 'LIMIT')
+      problems.push('A GTT entry waits for its price: choose Limit and give the entry price.');
+    if (ticket.product === 'MIS')
+      problems.push('A GTT can wait for days; intraday (MIS) must close the same day.');
+    if (ticket.validity !== 'DAY')
+      problems.push('A GTT’s order is valid for the day it fires: choose Day.');
+  }
+  if (ticket.validity === 'TTL') {
+    const minutes = whole(ticket.validityMinutes);
+    if (minutes === null || minutes < 1 || minutes > MAX_TTL_MINUTES)
+      problems.push(`TTL needs its minutes, 1 to ${MAX_TTL_MINUTES}.`);
+  }
+  if (ticket.variety === 'ICEBERG') {
+    const legs = whole(ticket.icebergLegs);
+    if (legs === null || legs < MIN_ICEBERG_LEGS || legs > MAX_ICEBERG_LEGS)
+      problems.push(`An iceberg needs ${MIN_ICEBERG_LEGS} to ${MAX_ICEBERG_LEGS} legs.`);
+    else if (whole(ticket.quantity) !== null && Number(ticket.quantity) < legs)
+      problems.push('An iceberg needs at least one unit per leg.');
+  }
+  return problems;
+}
+
+/** The product the broker uses for this instrument when none is chosen, or null when unknown. */
+export function defaultProductFor(
+  choices: BrokerChoices | undefined,
+  instrument: string,
+): Product | null {
+  const exchange = normaliseInstrument(instrument).split(':')[0] ?? '';
+  return choices?.defaultProduct[exchange] ?? null;
+}
+
+/** The ticket with every choice the broker does not offer put back to its default. */
+export function fitChoices(ticket: Ticket, choices: BrokerChoices | undefined): Ticket {
+  if (!choices) return ticket;
+  const product =
+    ticket.product !== '' && !choices.products.includes(ticket.product) ? '' : ticket.product;
+  const variety = choices.varieties.includes(ticket.variety) ? ticket.variety : 'REGULAR';
+  const validity = choices.validities.includes(ticket.validity) ? ticket.validity : 'DAY';
+  if (product === ticket.product && variety === ticket.variety && validity === ticket.validity)
+    return ticket;
+  return { ...ticket, product, variety, validity };
+}
+
+/** "AMO · TTL 30 min": what differs from a regular order for the day, for the "More" button. */
+export function moreSummary(ticket: Ticket): string | null {
+  const parts: string[] = [];
+  if (ticket.product !== '') parts.push(ticket.product);
+  if (ticket.variety === 'GTT') parts.push('GTT');
+  else if (ticket.variety === 'ICEBERG')
+    parts.push(`Iceberg${ticket.icebergLegs.trim() ? ` ${ticket.icebergLegs.trim()} legs` : ''}`);
+  else if (ticket.variety !== 'REGULAR') parts.push(ticket.variety);
+  if (ticket.validity === 'TTL')
+    parts.push(
+      `TTL${ticket.validityMinutes.trim() ? ` ${ticket.validityMinutes.trim()} min` : ''}`,
+    );
+  else if (ticket.validity !== 'DAY') parts.push(ticket.validity);
+  return parts.length > 0 ? parts.join(' · ') : null;
+}
+
+/** "CNC · AMO · TTL 30 min" for a plan row: the product, then what the entry did differently. */
+export function entrySummary(
+  plan: Pick<
+    PlanView,
+    'product' | 'entryVariety' | 'entryValidity' | 'entryValidityMinutes' | 'icebergLegs'
+  >,
+): string {
+  const parts: string[] = [plan.product];
+  if (plan.entryVariety === 'ICEBERG')
+    parts.push(`Iceberg${plan.icebergLegs ? ` ${plan.icebergLegs} legs` : ''}`);
+  else if (plan.entryVariety !== 'REGULAR') parts.push(plan.entryVariety);
+  if (plan.entryValidity === 'TTL')
+    parts.push(`TTL${plan.entryValidityMinutes ? ` ${plan.entryValidityMinutes} min` : ''}`);
+  else if (plan.entryValidity !== 'DAY') parts.push(plan.entryValidity);
+  return parts.join(' · ');
 }
 
 /** Reward per unit of risk, from the entry the engine priced (null when it cannot be told). */
@@ -298,6 +694,7 @@ export const EXIT_REASON_LABEL: Record<ExitReason, string> = {
   TARGET: 'target hit',
   MANUAL: 'exited',
   NO_STOP: 'closed: stop lost',
+  SQUARE_OFF: 'closed before intraday square-off',
 };
 
 /** How an order stands, in words; the unsettled states say we are still asking the broker. */
@@ -316,10 +713,16 @@ export function isUnsettled(order: Pick<OrderView, 'status'>): boolean {
 }
 
 /** The line a plan row shows under its badge while something is in flight, or null. */
-export function planNote(plan: Pick<PlanView, 'status' | 'exitRequested' | 'orders' | 'statusMessage'>): string | null {
+export function planNote(
+  plan: Pick<PlanView, 'status' | 'exitRequested' | 'orders' | 'statusMessage'>,
+): string | null {
   if (plan.status === 'FAILED') return plan.statusMessage ?? 'The entry did not reach the broker.';
-  if (plan.orders.some(isUnsettled)) return 'Checking an order with the broker: it is never sent twice.';
-  if (plan.status === 'OPEN' && plan.exitRequested) return 'Exit in progress: stop and target cancelled first.';
+  if (plan.orders.some(isUnsettled))
+    return 'Checking an order with the broker: it is never sent twice.';
+  if (plan.orders.some((o) => o.changePending))
+    return 'A change is on its way: the old price holds until the broker shows the new one.';
+  if (plan.status === 'OPEN' && plan.exitRequested)
+    return 'Exit in progress: stop and target cancelled first.';
   return null;
 }
 
@@ -363,6 +766,8 @@ export const PAPER = 'PAPER';
 /** Errors order-service gives for a live broker, by code. */
 export const BROKER_LOGIN_REQUIRED = 'BROKER_LOGIN_REQUIRED';
 export const BROKER_DATA_UNAVAILABLE = 'BROKER_DATA_UNAVAILABLE';
+/** The admin has not set every trading rule for the trader's role yet: nothing can be judged. */
+export const RULES_NOT_SET = 'RULES_NOT_SET';
 
 const BROKER_NAME: Record<string, string> = { PAPER: 'Paper', ZERODHA: 'Zerodha', FYERS: 'Fyers' };
 

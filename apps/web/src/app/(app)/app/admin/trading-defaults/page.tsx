@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { PlatformKillSwitch } from '@/features/paper-trading/platform-kill-switch';
 import { TradingDefaultsAdmin } from '@/features/trading-settings/trading-settings';
 import { requireSession } from '@/server/session/current';
-import { canManageTradingDefaults } from '@/server/session/scopes';
+import { canManageRoles, canManageTradingDefaults } from '@/server/session/scopes';
 
 export const metadata: Metadata = { title: 'Trading defaults' };
 
@@ -17,12 +17,12 @@ export default async function TradingDefaultsPage() {
       <div className="grid gap-1">
         <h1 className="text-2xl font-semibold tracking-tight">Trading defaults</h1>
         <p className="text-sm text-fg-muted">
-          The risk and discipline rules every trader starts from. Traders may tighten or loosen the
-          ones you leave open to them.
+          The risk and discipline rules for each role. Traders may change the ones you leave open to
+          them.
         </p>
       </div>
       <PlatformKillSwitch />
-      <TradingDefaultsAdmin />
+      <TradingDefaultsAdmin canListRoles={canManageRoles(session)} />
     </div>
   );
 }

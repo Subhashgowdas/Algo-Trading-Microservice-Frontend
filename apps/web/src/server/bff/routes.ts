@@ -22,6 +22,8 @@ const USER_ID = '([0-9]{1,18})';
 const SETTING = '([a-z][a-zA-Z0-9]{0,39}(?:\\.[a-z][a-zA-Z0-9]{0,39}){1,4})';
 /** A trade plan id (order-service trade_plans.id). */
 const PLAN_ID = '([0-9]{1,18})';
+/** A watchlist tab (order-service watchlist_items.list_no). */
+const LIST = '([1-5])';
 
 const RULES: RouteRule[] = [
   { method: 'GET', pattern: /^users\/me$/, upstream: 'auth', to: () => '/api/users/me' },
@@ -207,6 +209,50 @@ const RULES: RouteRule[] = [
     to: () => '/api/trading/plans/check',
   },
   { method: 'GET', pattern: /^trading\/plans$/, upstream: 'order', to: () => '/api/trading/plans' },
+  { method: 'GET', pattern: /^trading\/gtts$/, upstream: 'order', to: () => '/api/trading/gtts' },
+  {
+    method: 'GET',
+    pattern: /^trading\/baskets$/,
+    upstream: 'order',
+    to: () => '/api/trading/baskets',
+  },
+  {
+    method: 'POST',
+    pattern: /^trading\/baskets$/,
+    upstream: 'order',
+    to: () => '/api/trading/baskets',
+  },
+  ...(['GET', 'PUT', 'DELETE'] as const).map((method) => ({
+    method,
+    pattern: new RegExp(`^trading/baskets/${PLAN_ID}$`),
+    upstream: 'order' as const,
+    to: (id: string) => `/api/trading/baskets/${id}`,
+  })),
+  {
+    method: 'POST',
+    pattern: new RegExp(`^trading/baskets/${PLAN_ID}/(check|place)$`),
+    upstream: 'order',
+    to: (id, action) => `/api/trading/baskets/${id}/${action}`,
+  },
+  // ?broker= is passed through by the proxy with the query string.
+  {
+    method: 'GET',
+    pattern: /^trading\/(positions|holdings)$/,
+    upstream: 'order',
+    to: (which) => `/api/trading/${which}`,
+  },
+  {
+    method: 'GET',
+    pattern: /^trading\/orders$/,
+    upstream: 'order',
+    to: () => '/api/trading/orders',
+  },
+  {
+    method: 'GET',
+    pattern: new RegExp(`^trading/orders/${PLAN_ID}/events$`),
+    upstream: 'order',
+    to: (id) => `/api/trading/orders/${id}/events`,
+  },
   {
     method: 'POST',
     pattern: /^trading\/plans$/,
@@ -227,6 +273,12 @@ const RULES: RouteRule[] = [
   },
   {
     method: 'POST',
+    pattern: new RegExp(`^trading/plans/${PLAN_ID}/convert$`),
+    upstream: 'order',
+    to: (id) => `/api/trading/plans/${id}/convert`,
+  },
+  {
+    method: 'POST',
     pattern: new RegExp(`^trading/plans/${PLAN_ID}/exit$`),
     upstream: 'order',
     to: (id) => `/api/trading/plans/${id}/exit`,
@@ -237,6 +289,40 @@ const RULES: RouteRule[] = [
     upstream: 'order',
     to: (id) => `/api/trading/plans/${id}/cancel`,
   },
+  // Changing a plan's prices: the entry while it waits, or the stop and target of a position.
+  {
+    method: 'POST',
+    pattern: new RegExp(`^trading/plans/${PLAN_ID}/change$`),
+    upstream: 'order',
+    to: (id) => `/api/trading/plans/${id}/change`,
+  },
+  // The trading workspace: index strip and watchlist prices (?i=NSE:INFY&i=...), and the lists.
+  { method: 'GET', pattern: /^market\/quotes$/, upstream: 'order', to: () => '/api/market/quotes' },
+  {
+    method: 'GET',
+    pattern: /^market\/indices$/,
+    upstream: 'order',
+    to: () => '/api/market/indices',
+  },
+  { method: 'GET', pattern: /^watchlists$/, upstream: 'order', to: () => '/api/watchlists' },
+  {
+    method: 'POST',
+    pattern: new RegExp(`^watchlists/${LIST}/items$`),
+    upstream: 'order',
+    to: (n) => `/api/watchlists/${n}/items`,
+  },
+  {
+    method: 'DELETE',
+    pattern: new RegExp(`^watchlists/${LIST}/items$`),
+    upstream: 'order',
+    to: (n) => `/api/watchlists/${n}/items`,
+  },
+  {
+    method: 'PUT',
+    pattern: new RegExp(`^watchlists/${LIST}/order$`),
+    upstream: 'order',
+    to: (n) => `/api/watchlists/${n}/order`,
+  },
   // Where plans can go: PAPER, then the live brokers order-service has switched on.
   {
     method: 'GET',
@@ -244,12 +330,32 @@ const RULES: RouteRule[] = [
     upstream: 'order',
     to: () => '/api/trading/brokers',
   },
+  // What a plan's entry can choose there: products, varieties, validities.
+  {
+    method: 'GET',
+    pattern: new RegExp(`^trading/brokers/${BROKER}/choices$`),
+    upstream: 'order',
+    to: (code) => `/api/trading/brokers/${code}/choices`,
+  },
   // ?broker= (PAPER or a live broker) is passed through by the proxy with the query string.
   {
     method: 'GET',
     pattern: /^trading\/status$/,
     upstream: 'order',
     to: () => '/api/trading/status',
+  },
+  // The broker's instrument list: ?q=&exchange=&limit= pass through with the query string.
+  {
+    method: 'GET',
+    pattern: /^instruments\/(search|status)$/,
+    upstream: 'order',
+    to: (what) => `/api/instruments/${what}`,
+  },
+  {
+    method: 'POST',
+    pattern: /^instruments\/refresh$/,
+    upstream: 'order',
+    to: () => '/api/instruments/refresh',
   },
   { method: 'GET', pattern: /^paper\/prices$/, upstream: 'order', to: () => '/api/paper/prices' },
   { method: 'PUT', pattern: /^paper\/prices$/, upstream: 'order', to: () => '/api/paper/prices' },

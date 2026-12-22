@@ -46,6 +46,10 @@ pnpm format         # Prettier
 
 CI (`.github/workflows/ci.yml`) runs the same on every push and pull request.
 
+End-to-end tests (Playwright) drive the running app on Paper, signed in as a dedicated test account:
+`pnpm --filter @algotrade/web e2e`. They are not part of `pnpm check` or CI, since they need the whole stack
+running. Setup: [apps/web/e2e/README.md](apps/web/e2e/README.md).
+
 ## Backend API types
 
 After a backend API change, with both services running in the dev profile:

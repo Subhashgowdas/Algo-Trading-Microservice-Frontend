@@ -15,6 +15,392 @@
         },
         "type": "object"
       },
+      "AddBody": {
+        "properties": {
+          "instrument": {
+            "maxLength": 60,
+            "minLength": 0,
+            "type": "string"
+          }
+        },
+        "required": [
+          "instrument"
+        ],
+        "type": "object"
+      },
+      "BasketBody": {
+        "properties": {
+          "brokerCode": {
+            "maxLength": 30,
+            "minLength": 0,
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ItemEntry"
+            },
+            "maxItems": 20,
+            "minItems": 0,
+            "type": "array"
+          },
+          "name": {
+            "maxLength": 60,
+            "minLength": 0,
+            "type": "string"
+          }
+        },
+        "required": [
+          "items",
+          "name"
+        ],
+        "type": "object"
+      },
+      "BasketView": {
+        "properties": {
+          "brokerCode": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ItemView"
+            },
+            "type": "array"
+          },
+          "name": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "BookOrder": {
+        "properties": {
+          "averagePrice": {
+            "type": "number"
+          },
+          "brokerCode": {
+            "type": "string"
+          },
+          "brokerOrderId": {
+            "type": "string"
+          },
+          "brokerStatus": {
+            "type": "string"
+          },
+          "cancelRequested": {
+            "type": "boolean"
+          },
+          "changePending": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "filledAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "filledQuantity": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "instrument": {
+            "type": "string"
+          },
+          "limitPrice": {
+            "type": "number"
+          },
+          "modifyCount": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "planExitRequested": {
+            "type": "boolean"
+          },
+          "planId": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "planSide": {
+            "enum": [
+              "LONG",
+              "SHORT"
+            ],
+            "type": "string"
+          },
+          "planStatus": {
+            "enum": [
+              "REJECTED",
+              "PENDING_ENTRY",
+              "OPEN",
+              "CLOSED",
+              "CANCELLED",
+              "FAILED"
+            ],
+            "type": "string"
+          },
+          "product": {
+            "enum": [
+              "CNC",
+              "MIS",
+              "NRML",
+              "MTF"
+            ],
+            "type": "string"
+          },
+          "quantity": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "role": {
+            "enum": [
+              "ENTRY",
+              "STOP",
+              "TARGET",
+              "EXIT"
+            ],
+            "type": "string"
+          },
+          "sentAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "side": {
+            "enum": [
+              "BUY",
+              "SELL"
+            ],
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "PENDING_SEND",
+              "OPEN",
+              "UNKNOWN",
+              "FILLED",
+              "CANCELLED",
+              "REJECTED"
+            ],
+            "type": "string"
+          },
+          "statusMessage": {
+            "type": "string"
+          },
+          "tag": {
+            "type": "string"
+          },
+          "triggerPrice": {
+            "type": "number"
+          },
+          "type": {
+            "enum": [
+              "MARKET",
+              "LIMIT",
+              "SL",
+              "SL_M"
+            ],
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "validity": {
+            "enum": [
+              "DAY",
+              "IOC",
+              "TTL"
+            ],
+            "type": "string"
+          },
+          "validityMinutes": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "variety": {
+            "enum": [
+              "REGULAR",
+              "AMO",
+              "CO",
+              "ICEBERG",
+              "AUCTION",
+              "GTT"
+            ],
+            "type": "string"
+          },
+          "viaGtt": {
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "BrokerChoices": {
+        "properties": {
+          "brokerCode": {
+            "type": "string"
+          },
+          "defaultProduct": {
+            "additionalProperties": {
+              "enum": [
+                "CNC",
+                "MIS",
+                "NRML",
+                "MTF"
+              ],
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "note": {
+            "type": "string"
+          },
+          "products": {
+            "items": {
+              "enum": [
+                "CNC",
+                "MIS",
+                "NRML",
+                "MTF"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "simulated": {
+            "type": "boolean"
+          },
+          "validities": {
+            "items": {
+              "enum": [
+                "DAY",
+                "IOC",
+                "TTL"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "varieties": {
+            "items": {
+              "enum": [
+                "REGULAR",
+                "AMO",
+                "CO",
+                "ICEBERG",
+                "AUCTION",
+                "GTT"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "BrokerHolding": {
+        "properties": {
+          "averagePrice": {
+            "type": "number"
+          },
+          "dayChangePercent": {
+            "type": "number"
+          },
+          "instrument": {
+            "type": "string"
+          },
+          "lastPrice": {
+            "type": "number"
+          },
+          "pnl": {
+            "type": "number"
+          },
+          "quantity": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "t1Quantity": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "BrokerPositionView": {
+        "properties": {
+          "averagePrice": {
+            "type": "number"
+          },
+          "instrument": {
+            "type": "string"
+          },
+          "lastPrice": {
+            "type": "number"
+          },
+          "managed": {
+            "type": "boolean"
+          },
+          "overnight": {
+            "type": "boolean"
+          },
+          "pnl": {
+            "type": "number"
+          },
+          "product": {
+            "enum": [
+              "CNC",
+              "MIS",
+              "NRML",
+              "MTF"
+            ],
+            "type": "string"
+          },
+          "quantity": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "ChangeBody": {
+        "properties": {
+          "clientKey": {
+            "pattern": "[A-Za-z0-9_-]{8,64}",
+            "type": "string"
+          },
+          "entryPrice": {
+            "exclusiveMinimum": 0,
+            "type": "number"
+          },
+          "stopPrice": {
+            "exclusiveMinimum": 0,
+            "type": "number"
+          },
+          "targetPrice": {
+            "exclusiveMinimum": 0,
+            "type": "number"
+          }
+        },
+        "required": [
+          "clientKey"
+        ],
+        "type": "object"
+      },
       "Check": {
         "properties": {
           "code": {
@@ -37,6 +423,56 @@
             "type": "boolean"
           }
         },
+        "type": "object"
+      },
+      "CheckView": {
+        "properties": {
+          "asOf": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "available": {
+            "type": "number"
+          },
+          "benefit": {
+            "type": "number"
+          },
+          "combined": {
+            "type": "number"
+          },
+          "enough": {
+            "type": "boolean"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ItemCheck"
+            },
+            "type": "array"
+          },
+          "note": {
+            "type": "string"
+          },
+          "separate": {
+            "type": "number"
+          }
+        },
+        "type": "object"
+      },
+      "ConvertBody": {
+        "properties": {
+          "product": {
+            "enum": [
+              "CNC",
+              "MIS",
+              "NRML",
+              "MTF"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "product"
+        ],
         "type": "object"
       },
       "Decision": {
@@ -80,9 +516,6 @@
               "type": "string"
             },
             "type": "array"
-          },
-          "defaultValue": {
-            "type": "string"
           },
           "description": {
             "type": "string"
@@ -251,6 +684,107 @@
         },
         "type": "object"
       },
+      "GttView": {
+        "properties": {
+          "brokerCode": {
+            "type": "string"
+          },
+          "brokerGttId": {
+            "type": "string"
+          },
+          "brokerStatus": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "deleteRequested": {
+            "type": "boolean"
+          },
+          "firedLeg": {
+            "enum": [
+              "ENTRY",
+              "STOP",
+              "TARGET"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "instrument": {
+            "type": "string"
+          },
+          "lastPrice": {
+            "type": "number"
+          },
+          "limitPrice": {
+            "type": "number"
+          },
+          "message": {
+            "type": "string"
+          },
+          "planId": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "product": {
+            "enum": [
+              "CNC",
+              "MIS",
+              "NRML",
+              "MTF"
+            ],
+            "type": "string"
+          },
+          "quantity": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "role": {
+            "enum": [
+              "ENTRY",
+              "PROTECT"
+            ],
+            "type": "string"
+          },
+          "side": {
+            "enum": [
+              "BUY",
+              "SELL"
+            ],
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "PENDING_SEND",
+              "UNKNOWN",
+              "ACTIVE",
+              "TRIGGERED",
+              "DELETED",
+              "ENDED",
+              "FAILED"
+            ],
+            "type": "string"
+          },
+          "targetLimit": {
+            "type": "number"
+          },
+          "targetTrigger": {
+            "type": "number"
+          },
+          "triggerPrice": {
+            "type": "number"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "HistoryEntry": {
         "properties": {
           "changedBy": {
@@ -275,11 +809,292 @@
           "reason": {
             "type": "string"
           },
+          "role": {
+            "type": "string"
+          },
           "scope": {
             "type": "string"
           },
           "value": {
             "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "HoldingsView": {
+        "properties": {
+          "asOf": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "error": {
+            "type": "string"
+          },
+          "holdings": {
+            "items": {
+              "$ref": "#/components/schemas/BrokerHolding"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "IndexQuote": {
+        "properties": {
+          "instrument": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "quote": {
+            "$ref": "#/components/schemas/MarketQuote"
+          }
+        },
+        "type": "object"
+      },
+      "Indices": {
+        "properties": {
+          "indices": {
+            "items": {
+              "$ref": "#/components/schemas/IndexQuote"
+            },
+            "type": "array"
+          },
+          "loginNeeded": {
+            "type": "boolean"
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "InstrumentView": {
+        "properties": {
+          "exchange": {
+            "type": "string"
+          },
+          "expiry": {
+            "format": "date",
+            "type": "string"
+          },
+          "instrument": {
+            "type": "string"
+          },
+          "instrumentType": {
+            "type": "string"
+          },
+          "lotSize": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "segment": {
+            "type": "string"
+          },
+          "strike": {
+            "type": "number"
+          },
+          "symbol": {
+            "type": "string"
+          },
+          "tickSize": {
+            "type": "number"
+          }
+        },
+        "type": "object"
+      },
+      "ItemBody": {
+        "properties": {
+          "entryPrice": {
+            "exclusiveMinimum": 0,
+            "type": "number"
+          },
+          "entryType": {
+            "enum": [
+              "MARKET",
+              "LIMIT"
+            ],
+            "type": "string"
+          },
+          "icebergLegs": {
+            "format": "int32",
+            "maximum": 50,
+            "minimum": 2,
+            "type": "integer"
+          },
+          "instrument": {
+            "maxLength": 50,
+            "minLength": 0,
+            "type": "string"
+          },
+          "product": {
+            "enum": [
+              "CNC",
+              "MIS",
+              "NRML",
+              "MTF"
+            ],
+            "type": "string"
+          },
+          "quantity": {
+            "format": "int32",
+            "maximum": 10000000,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "side": {
+            "enum": [
+              "LONG",
+              "SHORT"
+            ],
+            "type": "string"
+          },
+          "stopPrice": {
+            "exclusiveMinimum": 0,
+            "type": "number"
+          },
+          "targetPrice": {
+            "exclusiveMinimum": 0,
+            "type": "number"
+          },
+          "validity": {
+            "enum": [
+              "DAY",
+              "IOC",
+              "TTL"
+            ],
+            "type": "string"
+          },
+          "validityMinutes": {
+            "format": "int32",
+            "maximum": 375,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "variety": {
+            "enum": [
+              "REGULAR",
+              "AMO",
+              "CO",
+              "ICEBERG",
+              "AUCTION",
+              "GTT"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "entryType",
+          "instrument",
+          "side",
+          "stopPrice",
+          "targetPrice"
+        ],
+        "type": "object"
+      },
+      "ItemCheck": {
+        "properties": {
+          "decision": {
+            "$ref": "#/components/schemas/Decision"
+          },
+          "error": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "itemId": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "margin": {
+            "type": "number"
+          }
+        },
+        "type": "object"
+      },
+      "ItemEntry": {
+        "properties": {
+          "id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "request": {
+            "$ref": "#/components/schemas/ItemBody"
+          }
+        },
+        "required": [
+          "request"
+        ],
+        "type": "object"
+      },
+      "ItemResult": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "itemId": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "message": {
+            "type": "string"
+          },
+          "outcome": {
+            "enum": [
+              "PLACED",
+              "ALREADY_PLACED",
+              "REFUSED",
+              "FAILED",
+              "NOT_SENT"
+            ],
+            "type": "string"
+          },
+          "plan": {
+            "$ref": "#/components/schemas/PlanView"
+          }
+        },
+        "type": "object"
+      },
+      "ItemView": {
+        "properties": {
+          "id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "orderId": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "placedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "planId": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "planStatus": {
+            "enum": [
+              "REJECTED",
+              "PENDING_ENTRY",
+              "OPEN",
+              "CLOSED",
+              "CANCELLED",
+              "FAILED"
+            ],
+            "type": "string"
+          },
+          "position": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "request": {
+            "$ref": "#/components/schemas/ItemBody"
           }
         },
         "type": "object"
@@ -344,12 +1159,101 @@
         },
         "type": "object"
       },
+      "ListStatus": {
+        "properties": {
+          "brokerCode": {
+            "type": "string"
+          },
+          "count": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "fresh": {
+            "type": "boolean"
+          },
+          "loadedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "loading": {
+            "type": "boolean"
+          },
+          "problem": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "MarketQuote": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "change": {
+            "type": "number"
+          },
+          "changePercent": {
+            "type": "number"
+          },
+          "instrument": {
+            "type": "string"
+          },
+          "lastPrice": {
+            "type": "number"
+          },
+          "previousClose": {
+            "type": "number"
+          },
+          "source": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "MarketQuotes": {
+        "properties": {
+          "loginNeeded": {
+            "type": "boolean"
+          },
+          "note": {
+            "type": "string"
+          },
+          "quotes": {
+            "items": {
+              "$ref": "#/components/schemas/MarketQuote"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "OrderBody": {
+        "properties": {
+          "instruments": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 50,
+            "minItems": 0,
+            "type": "array"
+          }
+        },
+        "required": [
+          "instruments"
+        ],
+        "type": "object"
+      },
       "OrderView": {
         "properties": {
           "brokerOrderId": {
             "type": "string"
           },
           "cancelRequested": {
+            "type": "boolean"
+          },
+          "changePending": {
             "type": "boolean"
           },
           "fillPrice": {
@@ -365,6 +1269,10 @@
           },
           "limitPrice": {
             "type": "number"
+          },
+          "modifyCount": {
+            "format": "int32",
+            "type": "integer"
           },
           "quantity": {
             "format": "int32",
@@ -410,6 +1318,7 @@
             "enum": [
               "MARKET",
               "LIMIT",
+              "SL",
               "SL_M"
             ],
             "type": "string"
@@ -425,6 +1334,92 @@
         },
         "type": "object"
       },
+      "OwnPosition": {
+        "properties": {
+          "brokerCode": {
+            "type": "string"
+          },
+          "convertTargets": {
+            "items": {
+              "enum": [
+                "CNC",
+                "MIS",
+                "NRML",
+                "MTF"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "convertTo": {
+            "enum": [
+              "CNC",
+              "MIS",
+              "NRML",
+              "MTF"
+            ],
+            "type": "string"
+          },
+          "entryPrice": {
+            "type": "number"
+          },
+          "exitRequested": {
+            "type": "boolean"
+          },
+          "instrument": {
+            "type": "string"
+          },
+          "lastPrice": {
+            "type": "number"
+          },
+          "openedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "planId": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "pnl": {
+            "type": "number"
+          },
+          "product": {
+            "enum": [
+              "CNC",
+              "MIS",
+              "NRML",
+              "MTF"
+            ],
+            "type": "string"
+          },
+          "protection": {
+            "enum": [
+              "GTT",
+              "ORDERS",
+              "NONE"
+            ],
+            "type": "string"
+          },
+          "quantity": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "side": {
+            "enum": [
+              "LONG",
+              "SHORT"
+            ],
+            "type": "string"
+          },
+          "stopPrice": {
+            "type": "number"
+          },
+          "targetPrice": {
+            "type": "number"
+          }
+        },
+        "type": "object"
+      },
       "Pending": {
         "properties": {
           "effectiveFrom": {
@@ -433,6 +1428,32 @@
           },
           "value": {
             "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "PlaceBody": {
+        "properties": {
+          "clientKey": {
+            "pattern": "[A-Za-z0-9_-]{8,40}",
+            "type": "string"
+          }
+        },
+        "required": [
+          "clientKey"
+        ],
+        "type": "object"
+      },
+      "PlaceView": {
+        "properties": {
+          "complete": {
+            "type": "boolean"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/ItemResult"
+            },
+            "type": "array"
           }
         },
         "type": "object"
@@ -459,9 +1480,24 @@
             ],
             "type": "string"
           },
+          "icebergLegs": {
+            "format": "int32",
+            "maximum": 50,
+            "minimum": 2,
+            "type": "integer"
+          },
           "instrument": {
             "maxLength": 50,
             "minLength": 0,
+            "type": "string"
+          },
+          "product": {
+            "enum": [
+              "CNC",
+              "MIS",
+              "NRML",
+              "MTF"
+            ],
             "type": "string"
           },
           "quantity": {
@@ -469,11 +1505,6 @@
             "maximum": 10000000,
             "minimum": 1,
             "type": "integer"
-          },
-          "reason": {
-            "maxLength": 500,
-            "minLength": 0,
-            "type": "string"
           },
           "side": {
             "enum": [
@@ -489,6 +1520,31 @@
           "targetPrice": {
             "exclusiveMinimum": 0,
             "type": "number"
+          },
+          "validity": {
+            "enum": [
+              "DAY",
+              "IOC",
+              "TTL"
+            ],
+            "type": "string"
+          },
+          "validityMinutes": {
+            "format": "int32",
+            "maximum": 375,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "variety": {
+            "enum": [
+              "REGULAR",
+              "AMO",
+              "CO",
+              "ICEBERG",
+              "AUCTION",
+              "GTT"
+            ],
+            "type": "string"
           }
         },
         "required": [
@@ -515,6 +1571,15 @@
             "format": "date-time",
             "type": "string"
           },
+          "convertTo": {
+            "enum": [
+              "CNC",
+              "MIS",
+              "NRML",
+              "MTF"
+            ],
+            "type": "string"
+          },
           "createdAt": {
             "format": "date-time",
             "type": "string"
@@ -536,6 +1601,29 @@
             ],
             "type": "string"
           },
+          "entryValidity": {
+            "enum": [
+              "DAY",
+              "IOC",
+              "TTL"
+            ],
+            "type": "string"
+          },
+          "entryValidityMinutes": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "entryVariety": {
+            "enum": [
+              "REGULAR",
+              "AMO",
+              "CO",
+              "ICEBERG",
+              "AUCTION",
+              "GTT"
+            ],
+            "type": "string"
+          },
           "exitPrice": {
             "type": "number"
           },
@@ -544,12 +1632,23 @@
               "STOP",
               "TARGET",
               "MANUAL",
-              "NO_STOP"
+              "NO_STOP",
+              "SQUARE_OFF"
             ],
             "type": "string"
           },
           "exitRequested": {
             "type": "boolean"
+          },
+          "gtts": {
+            "items": {
+              "$ref": "#/components/schemas/GttView"
+            },
+            "type": "array"
+          },
+          "icebergLegs": {
+            "format": "int32",
+            "type": "integer"
           },
           "id": {
             "format": "int64",
@@ -564,15 +1663,21 @@
             },
             "type": "array"
           },
+          "product": {
+            "enum": [
+              "CNC",
+              "MIS",
+              "NRML",
+              "MTF"
+            ],
+            "type": "string"
+          },
           "quantity": {
             "format": "int32",
             "type": "integer"
           },
           "realizedPnl": {
             "type": "number"
-          },
-          "reason": {
-            "type": "string"
           },
           "riskAmount": {
             "type": "number"
@@ -603,6 +1708,33 @@
           },
           "targetPrice": {
             "type": "number"
+          }
+        },
+        "type": "object"
+      },
+      "PositionsView": {
+        "properties": {
+          "asOf": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "broker": {
+            "items": {
+              "$ref": "#/components/schemas/BrokerPositionView"
+            },
+            "type": "array"
+          },
+          "brokerError": {
+            "type": "string"
+          },
+          "plans": {
+            "items": {
+              "$ref": "#/components/schemas/OwnPosition"
+            },
+            "type": "array"
+          },
+          "priceError": {
+            "type": "string"
           }
         },
         "type": "object"
@@ -674,11 +1806,13 @@
           "inherited": {
             "type": "string"
           },
+          "inheritedRole": {
+            "type": "string"
+          },
           "inheritedSource": {
             "enum": [
               "USER",
-              "PLATFORM",
-              "DEFAULT"
+              "ROLE"
             ],
             "type": "string"
           },
@@ -694,9 +1828,11 @@
           "source": {
             "enum": [
               "USER",
-              "PLATFORM",
-              "DEFAULT"
+              "ROLE"
             ],
+            "type": "string"
+          },
+          "sourceRole": {
             "type": "string"
           },
           "sourceScope": {
@@ -704,6 +1840,20 @@
           },
           "value": {
             "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "SearchResult": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/InstrumentView"
+            },
+            "type": "array"
+          },
+          "list": {
+            "$ref": "#/components/schemas/ListStatus"
           }
         },
         "type": "object"
@@ -758,6 +1908,36 @@
           }
         },
         "type": "object"
+      },
+      "WatchlistView": {
+        "properties": {
+          "instruments": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "number": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "Watchlists": {
+        "properties": {
+          "lists": {
+            "items": {
+              "$ref": "#/components/schemas/WatchlistView"
+            },
+            "type": "array"
+          },
+          "maxPerList": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "type": "object"
       }
     }
   },
@@ -769,8 +1949,16 @@
   "paths": {
     "/api/admin/settings": {
       "get": {
-        "operationId": "platform_1",
+        "operationId": "forRole",
         "parameters": [
+          {
+            "in": "query",
+            "name": "role",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
           {
             "in": "query",
             "name": "brokers",
@@ -807,6 +1995,14 @@
       "get": {
         "operationId": "history_1",
         "parameters": [
+          {
+            "in": "query",
+            "name": "role",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
           {
             "in": "query",
             "name": "key",
@@ -850,6 +2046,14 @@
           },
           {
             "in": "query",
+            "name": "role",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
             "name": "scope",
             "required": false,
             "schema": {
@@ -879,6 +2083,14 @@
           {
             "in": "path",
             "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "role",
             "required": true,
             "schema": {
               "type": "string"
@@ -1014,6 +2226,146 @@
         },
         "tags": [
           "admin-trading-controller"
+        ]
+      }
+    },
+    "/api/instruments/refresh": {
+      "post": {
+        "operationId": "refresh",
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListStatus"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "instrument-controller"
+        ]
+      }
+    },
+    "/api/instruments/search": {
+      "get": {
+        "operationId": "search",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "exchange",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "format": "int32",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchResult"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "instrument-controller"
+        ]
+      }
+    },
+    "/api/instruments/status": {
+      "get": {
+        "operationId": "status_1",
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListStatus"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "instrument-controller"
+        ]
+      }
+    },
+    "/api/market/indices": {
+      "get": {
+        "operationId": "indices",
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/Indices"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "market-controller"
+        ]
+      }
+    },
+    "/api/market/quotes": {
+      "get": {
+        "operationId": "quotes",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "i",
+            "required": false,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarketQuotes"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "market-controller"
         ]
       }
     },
@@ -1269,6 +2621,221 @@
         ]
       }
     },
+    "/api/trading/baskets": {
+      "get": {
+        "operationId": "list",
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/BasketView"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "basket-controller"
+        ]
+      },
+      "post": {
+        "operationId": "create",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BasketBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/BasketView"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        },
+        "tags": [
+          "basket-controller"
+        ]
+      }
+    },
+    "/api/trading/baskets/{id}": {
+      "delete": {
+        "operationId": "delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "tags": [
+          "basket-controller"
+        ]
+      },
+      "get": {
+        "operationId": "get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/BasketView"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "basket-controller"
+        ]
+      },
+      "put": {
+        "operationId": "update",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BasketBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/BasketView"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "basket-controller"
+        ]
+      }
+    },
+    "/api/trading/baskets/{id}/check": {
+      "post": {
+        "operationId": "check_1",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckView"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "basket-controller"
+        ]
+      }
+    },
+    "/api/trading/baskets/{id}/place": {
+      "post": {
+        "operationId": "place",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlaceBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceView"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "basket-controller"
+        ]
+      }
+    },
     "/api/trading/brokers": {
       "get": {
         "operationId": "brokers",
@@ -1281,6 +2848,91 @@
                     "type": "string"
                   },
                   "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "trading-controller"
+        ]
+      }
+    },
+    "/api/trading/brokers/{code}/choices": {
+      "get": {
+        "operationId": "choices",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrokerChoices"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "trading-controller"
+        ]
+      }
+    },
+    "/api/trading/gtts": {
+      "get": {
+        "operationId": "gtts",
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/GttView"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "trading-controller"
+        ]
+      }
+    },
+    "/api/trading/holdings": {
+      "get": {
+        "operationId": "holdings",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "broker",
+            "required": true,
+            "schema": {
+              "maxLength": 20,
+              "minLength": 0,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/HoldingsView"
                 }
               }
             },
@@ -1346,6 +2998,63 @@
               "*/*": {
                 "schema": {
                   "$ref": "#/components/schemas/KillSwitchView"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "trading-controller"
+        ]
+      }
+    },
+    "/api/trading/orders": {
+      "get": {
+        "operationId": "orders",
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/BookOrder"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "trading-controller"
+        ]
+      }
+    },
+    "/api/trading/orders/{id}/events": {
+      "get": {
+        "operationId": "orderEvents",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/EventView"
+                  },
+                  "type": "array"
                 }
               }
             },
@@ -1516,6 +3225,88 @@
         ]
       }
     },
+    "/api/trading/plans/{id}/change": {
+      "post": {
+        "operationId": "change",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanView"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "trading-controller"
+        ]
+      }
+    },
+    "/api/trading/plans/{id}/convert": {
+      "post": {
+        "operationId": "convert",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConvertBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanView"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "trading-controller"
+        ]
+      }
+    },
     "/api/trading/plans/{id}/events": {
       "get": {
         "operationId": "events",
@@ -1612,6 +3403,38 @@
         ]
       }
     },
+    "/api/trading/positions": {
+      "get": {
+        "operationId": "positions",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "broker",
+            "required": false,
+            "schema": {
+              "maxLength": 20,
+              "minLength": 0,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PositionsView"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "trading-controller"
+        ]
+      }
+    },
     "/api/trading/status": {
       "get": {
         "operationId": "status",
@@ -1641,6 +3464,145 @@
         },
         "tags": [
           "trading-controller"
+        ]
+      }
+    },
+    "/api/watchlists": {
+      "get": {
+        "operationId": "lists",
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/Watchlists"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "watchlist-controller"
+        ]
+      }
+    },
+    "/api/watchlists/{list}/items": {
+      "delete": {
+        "operationId": "remove",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "list",
+            "required": true,
+            "schema": {
+              "format": "int32",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "instrument",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/Watchlists"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "watchlist-controller"
+        ]
+      },
+      "post": {
+        "operationId": "add",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "list",
+            "required": true,
+            "schema": {
+              "format": "int32",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/Watchlists"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "watchlist-controller"
+        ]
+      }
+    },
+    "/api/watchlists/{list}/order": {
+      "put": {
+        "operationId": "reorder",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "list",
+            "required": true,
+            "schema": {
+              "format": "int32",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/Watchlists"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "watchlist-controller"
         ]
       }
     }

@@ -6,10 +6,11 @@ import { Button } from '@algotrade/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@algotrade/ui/card';
 import { cn } from '@algotrade/ui/cn';
 import { Input } from '@algotrade/ui/input';
-import { Clock, Lock, RotateCcw, Save } from 'lucide-react';
+import { Clock, Lock, RotateCcw, Save, Users, X } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 
 import { formatDateTime } from '@/lib/format';
+import { decimalOnly, digitsOnly } from '@/lib/number-input';
 
 import {
   ALL,
@@ -17,6 +18,7 @@ import {
   CATEGORIES,
   DAILY_LOSS,
   type Definition,
+  type RoleOption,
   type ScopeValue,
   type SettingView,
   brokerScopesShown,
@@ -24,9 +26,11 @@ import {
   choiceLabel,
   formatValue,
   rangeText,
+  roleName,
   scopeOf,
   sourceLabel,
   unitSuffix,
+  whoCanChange,
 } from './model';
 
 export type EditorMode = 'trader' | 'admin';
@@ -39,19 +43,25 @@ export interface EditorActions {
 
 /**
  * Every trading setting, grouped by category. The trader screen edits the trader's own values
- * (locked settings are read-only); the admin screen edits the platform defaults and which
- * settings traders may change. order-service enforces every rule; this only shows them.
+ * (settings only the admin may change are read-only); the admin screen edits one role's values
+ * and which settings traders may change. order-service enforces every rule; this only shows them.
  */
 export function SettingsEditor({
   mode,
   views,
   brokers,
+  roles = [],
+  role = null,
   readOnly = false,
   actions,
 }: {
   mode: EditorMode;
   views: SettingView[];
   brokers: BrokerOption[];
+  /** Admin: every role, to tag who may change each setting. */
+  roles?: RoleOption[];
+  /** Admin: the role being edited. */
+  role?: string | null;
   readOnly?: boolean;
   actions: EditorActions;
 }) {
@@ -75,6 +85,8 @@ export function SettingsEditor({
                   mode={mode}
                   view={view}
                   brokers={brokerScopesShown(view, views, brokers)}
+                  roles={roles}
+                  role={role}
                   readOnly={readOnly}
                   actions={actions}
                 />
@@ -91,12 +103,16 @@ function SettingRow({
   mode,
   view,
   brokers,
+  roles,
+  role,
   readOnly,
   actions,
 }: {
   mode: EditorMode;
   view: SettingView;
   brokers: BrokerOption[];
+  roles: RoleOption[];
+  role: string | null;
   readOnly: boolean;
   actions: EditorActions;
 }) {
@@ -111,19 +127,22 @@ function SettingRow({
     <div className="grid gap-3 py-4 first:pt-0 last:pb-0">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="grid max-w-xl gap-0.5">
-          <span className="flex items-center gap-2 text-sm font-medium">
+          <span className="flex flex-wrap items-center gap-2 text-sm font-medium">
             {definition.label}
-            {locked ? (
+            {mode === 'admin' ? (
+              <Badge title="Who may change this setting">
+                <Users className="size-3" aria-hidden /> Can change:{' '}
+                {whoCanChange(definition, roles)}
+              </Badge>
+            ) : locked ? (
               <Badge>
-                <Lock className="size-3" aria-hidden /> Set by the platform
+                <Lock className="size-3" aria-hidden /> Only the admin can change this
               </Badge>
             ) : null}
           </span>
           <span className="text-sm text-fg-muted">{definition.description}</span>
           {guard ? (
-            <span className="text-xs text-fg-subtle">
-              Guard rail for the platform default: {guard}
-            </span>
+            <span className="text-xs text-fg-subtle">Allowed for an admin value: {guard}</span>
           ) : null}
         </div>
         {mode === 'admin' && actions.setOverridable ? (
@@ -137,6 +156,7 @@ function SettingRow({
           definition={definition}
           value={all}
           label={scopeLabel(definition, brokers.length > 0)}
+          role={role}
           editable={editable}
           actions={actions}
         />
@@ -150,6 +170,7 @@ function SettingRow({
             definition={definition}
             value={value}
             label={broker.name}
+            role={role}
             editable={editable}
             actions={actions}
           />
@@ -175,11 +196,41 @@ function scopeLabel(definition: Definition, perBroker: boolean): string | null {
   return perBroker ? 'All brokers (unless set below)' : 'All brokers';
 }
 
+/** The tag on one value line. */
+function tagFor(
+  mode: EditorMode,
+  value: ScopeValue,
+  role: string | null,
+): { text: string; own: boolean } {
+  if (mode === 'trader') {
+    return {
+      text: sourceLabel(value.source, value.sourceRole, value.sourceScope, value.scope),
+      own: value.source === 'USER',
+    };
+  }
+  if (value.value === null) return { text: 'Not set', own: false };
+  if (value.ownValue !== null) return { text: `Set for ${roleName(role)}`, own: true };
+  return { text: 'From all brokers', own: false };
+}
+
+/** What clearing this line does, as the button says it; null when there is nothing to clear. */
+function resetText(mode: EditorMode, definition: Definition, value: ScopeValue): string {
+  if (value.inherited === null) {
+    return mode === 'trader' ? 'Remove yours (your role has no value)' : 'Clear';
+  }
+  const shown = formatValue(definition, value.inherited);
+  if (mode === 'admin') return `Use the all-brokers value (${shown})`;
+  return value.inheritedSource === 'USER'
+    ? `Use yours for all brokers (${shown})`
+    : `Use the ${roleName(value.inheritedRole)} role's value (${shown})`;
+}
+
 function ScopeLine({
   mode,
   definition,
   value,
   label,
+  role,
   editable,
   actions,
 }: {
@@ -187,6 +238,7 @@ function ScopeLine({
   definition: Definition;
   value: ScopeValue;
   label: string | null;
+  role: string | null;
   editable: boolean;
   actions: EditorActions;
 }) {
@@ -201,25 +253,29 @@ function ScopeLine({
   };
   const save = (next: string) => run(() => actions.save(definition.key, value.scope, next));
   const clear = () => run(() => actions.clear(definition.key, value.scope));
+  /**
+   * Drops a waiting change by saving what applies now again (that is never looser, so it applies
+   * at once and replaces the waiting one). With no value of one's own, clearing does the same.
+   */
+  const keepCurrent = () => (value.ownValue !== null ? save(value.ownValue) : clear());
 
-  const current = value.ownValue ?? value.value;
-  const canReset = editable && (value.ownValue !== null || value.pending !== null);
-  const resetText =
-    mode === 'trader'
-      ? `Use ${sourceLabel(value.inheritedSource).toLowerCase()} (${formatValue(definition, value.inherited)})`
-      : `Reset to ${formatValue(definition, value.inherited)}`;
+  // The control shows what applies now; a waiting change is spelled out below it.
+  const current = value.ownValue ?? value.value ?? '';
+  const canReset = editable && value.ownValue !== null;
+  const tag = tagFor(mode, value, role);
 
   return (
     <div
       className={cn(
         'grid gap-2 rounded-md border border-border px-3 py-2.5',
-        value.ownValue !== null && 'border-accent/40',
+        tag.own && 'border-accent/40',
+        value.value === null && 'border-dashed',
       )}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-xs font-medium text-fg-muted">{label ?? 'Value'}</span>
-        <Badge tone={value.source === 'USER' ? 'accent' : 'neutral'}>
-          {sourceLabel(value.source, value.sourceScope)}
+        <Badge tone={tag.own ? 'accent' : value.value === null ? 'warn' : 'neutral'}>
+          {tag.text}
         </Badge>
       </div>
 
@@ -242,7 +298,7 @@ function ScopeLine({
             key={current}
             definition={definition}
             initial={current}
-            asPlatformDefault={mode === 'admin'}
+            asRoleValue={mode === 'admin'}
             disabled={!editable}
             busy={busy}
             onSave={save}
@@ -250,19 +306,30 @@ function ScopeLine({
         )}
         {canReset ? (
           <Button variant="ghost" size="sm" disabled={busy} onClick={() => void clear()}>
-            <RotateCcw aria-hidden /> {resetText}
+            <RotateCcw aria-hidden /> {resetText(mode, definition, value)}
           </Button>
         ) : null}
       </div>
 
       {value.pending ? (
-        <p className="flex items-start gap-1.5 text-xs text-warn">
-          <Clock className="mt-0.5 size-3.5 shrink-0" aria-hidden />
-          {value.pending.value === null
-            ? `Your value is removed on ${formatDateTime(value.pending.effectiveFrom)}.`
-            : `Changes to ${formatValue(definition, value.pending.value)} on ${formatDateTime(value.pending.effectiveFrom)}.`}{' '}
-          A change that takes more risk waits until the next day.
-        </p>
+        <div className="flex flex-wrap items-start justify-between gap-2 rounded bg-warn/10 px-2 py-1.5 text-xs text-warn">
+          <p className="flex items-start gap-1.5">
+            <Clock className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+            <span>
+              Applies now: {formatValue(definition, value.value)}. Your change to{' '}
+              {value.pending.value === null
+                ? `remove your value (${formatValue(definition, value.inherited)})`
+                : formatValue(definition, value.pending.value)}{' '}
+              starts {formatDateTime(value.pending.effectiveFrom)}: with pre-commitment on, a change
+              that takes more risk waits until the next day.
+            </span>
+          </p>
+          {editable ? (
+            <Button variant="ghost" size="sm" disabled={busy} onClick={() => void keepCurrent()}>
+              <X aria-hidden /> Cancel this change
+            </Button>
+          ) : null}
+        </div>
       ) : null}
     </div>
   );
@@ -271,26 +338,27 @@ function ScopeLine({
 function NumberControl({
   definition,
   initial,
-  asPlatformDefault,
+  asRoleValue,
   disabled,
   busy,
   onSave,
 }: {
   definition: Definition;
   initial: string;
-  asPlatformDefault: boolean;
+  asRoleValue: boolean;
   disabled: boolean;
   busy: boolean;
   onSave: (value: string) => Promise<void>;
 }) {
   const [draft, setDraft] = useState(initial);
   const [error, setError] = useState<string | null>(null);
-  const dirty = draft.trim() !== initial;
+  const dirty = draft.trim() !== initial && draft.trim() !== '';
   const suffix = unitSuffix(definition);
+  const whole = definition.valueType === 'INTEGER';
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    const problem = checkValue(definition, draft, asPlatformDefault);
+    const problem = checkValue(definition, draft, asRoleValue);
     setError(problem);
     if (!problem && dirty) void onSave(draft.trim());
   };
@@ -299,15 +367,12 @@ function NumberControl({
     <form onSubmit={submit} className="flex flex-wrap items-center gap-2">
       <div className="relative">
         <Input
-          type="number"
-          inputMode="decimal"
-          step={definition.valueType === 'INTEGER' ? 1 : 'any'}
-          min={definition.minValue ?? undefined}
-          max={definition.maxValue ?? undefined}
+          inputMode={whole ? 'numeric' : 'decimal'}
           value={draft}
           disabled={disabled}
+          placeholder={initial === '' ? 'Not set' : undefined}
           onChange={(e) => {
-            setDraft(e.target.value);
+            setDraft(whole ? digitsOnly(e.target.value, 6) : decimalOnly(e.target.value, 4, 6));
             setError(null);
           }}
           aria-label={definition.label}
@@ -407,6 +472,7 @@ function OverridableToggle({
   onChange: (key: string, overridable: boolean) => Promise<unknown>;
 }) {
   const [busy, setBusy] = useState(false);
+  if (definition.key === PRECOMMIT) return null; // always the admin's: never handed to traders
   return (
     <label className="flex items-center gap-2 text-xs text-fg-muted">
       <input
@@ -423,21 +489,21 @@ function OverridableToggle({
           }
         }}
       />
-      Traders may change this
+      Traders may change this (all roles)
     </label>
   );
 }
 
-/** Shown above the trader's settings while pre-commitment is on. */
+const PRECOMMIT = 'discipline.precommit.enabled';
+
+/** Shown above the trader's settings while the admin has pre-commitment on for their role. */
 export function PrecommitNotice({ views }: { views: SettingView[] }) {
-  const on =
-    views.find((v) => v.definition.key === 'discipline.precommit.enabled')?.scopes[0]?.value ===
-    'true';
+  const on = views.find((v) => v.definition.key === PRECOMMIT)?.scopes[0]?.value === 'true';
   return on ? (
     <Alert tone="info">
-      A stricter change applies at once. A change that takes more risk applies from the next day at
-      00:00 IST, so a decision made in the heat of a trading day cannot loosen your rules until
-      tomorrow.
+      Pre-commitment is on for your role. A stricter change applies at once; a change that takes
+      more risk applies from the next day at 00:00 IST, so a decision made in the heat of a trading
+      day cannot loosen your rules until tomorrow.
     </Alert>
   ) : null;
 }

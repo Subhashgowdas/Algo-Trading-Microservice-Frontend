@@ -11,20 +11,27 @@ import { Input } from '@algotrade/ui/input';
 import { Skeleton } from '@algotrade/ui/skeleton';
 import { toast } from '@algotrade/ui/toaster';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Check as CheckIcon, Plug, X } from 'lucide-react';
+import { Check as CheckIcon, ChevronDown, Plug, X } from 'lucide-react';
 import Link from 'next/link';
-import { type FormEvent, type ReactNode, useEffect, useState } from 'react';
+import { type FormEvent, type ReactNode, useState } from 'react';
 
 import { startBrokerLogin } from '@/features/brokers/connect';
 import { brokerKeys } from '@/features/brokers/query-keys';
-import { useBrokerAccounts, useNow } from '@/features/brokers/use-broker-accounts';
+import { InstrumentPicker } from '@/features/instruments/instrument-picker';
+import { type InstrumentView, stepProblems } from '@/features/instruments/model';
 import { bff, errorMessage } from '@/lib/bff';
 import { earlyKiteLogin } from '@/lib/broker-session';
 import { formatDateTime, formatTime } from '@/lib/format';
+import { decimalOnly, digitsOnly } from '@/lib/number-input';
+import { useDebounced } from '@/lib/use-debounced';
 
 import {
   BROKER_LOGIN_REQUIRED,
+  RULES_NOT_SET,
+  type BrokerChoices,
   type BrokerReadiness,
+  type ChangeBody,
+  MAX_MODIFICATIONS,
   type Decision,
   PAPER,
   EMPTY_TICKET,
@@ -33,6 +40,7 @@ import {
   type JournalCheck,
   type KillSwitchView,
   ORDER_STATUS_LABEL,
+  PRODUCT_LABEL,
   type PlanBody,
   type PlanList,
   type PlanView,
@@ -40,15 +48,28 @@ import {
   type StatusView,
   type Ticket,
   STATUS_LABEL,
-  brokerChoices,
+  VALIDITY_LABEL,
+  VARIETY_LABEL,
   brokerName,
-  brokerReadiness,
   byLayer,
+  changeBody,
+  changeable,
+  defaultProductFor,
+  type GttView,
+  GTT_STATE_LABEL,
+  gttFor,
+  gttNote,
+  gttSummary,
+  isLiveGtt,
+  entrySummary,
+  fitChoices,
   formatInr,
   formatPnl,
   formatPrice,
   isUnsettled,
   killSwitchState,
+  moreProblems,
+  moreSummary,
   newClientKey,
   parsePrices,
   planNote,
@@ -57,119 +78,35 @@ import {
   usedShare,
 } from './model';
 
-const KEYS = {
+export const KEYS = {
   all: ['trading'] as const,
   status: (broker: string) => ['trading', 'status', broker] as const,
   brokers: ['trading', 'brokers'] as const,
+  choices: (broker: string) => ['trading', 'choices', broker] as const,
   killSwitch: ['trading', 'kill-switch'] as const,
   plans: (view: PlanList) => ['trading', 'plans', view] as const,
   events: (id: number) => ['trading', 'events', id] as const,
   prices: ['trading', 'prices'] as const,
   check: (bodyKey: string | null) => ['trading', 'check', bodyKey] as const,
   journalCheck: (id: number) => ['trading', 'journal-check', id] as const,
+  gtts: ['trading', 'gtts'] as const,
+  orders: ['trading', 'orders'] as const,
+  orderEvents: (id: number) => ['trading', 'order-events', id] as const,
+  plan: (id: number) => ['trading', 'plan', id] as const,
 };
 
 /** A live broker answered that today's login is missing. */
-function needsLogin(error: unknown): boolean {
+export function needsLogin(error: unknown): boolean {
   return error instanceof ApiError && error.code === BROKER_LOGIN_REQUIRED;
 }
 
-/**
- * Trading: plan a trade, see every discipline check before sending it, and follow it through
- * fills, stop and target. Paper (simulated prices, no real money) or a live broker such as
- * Zerodha, judged by the same engine on that broker's price and funds.
- *
- * Paper is chosen on every visit: real money is picked on purpose, never left over from last time.
- */
-export function PaperTrading({ canTrade }: { canTrade: boolean }) {
-  const queryClient = useQueryClient();
-  const [broker, setBroker] = useState(PAPER);
-  const brokers = useQuery({
-    queryKey: KEYS.brokers,
-    queryFn: ({ signal }) => bff<string[]>('trading/brokers', { signal }),
-    staleTime: 5 * 60_000,
-  });
-  const choices = brokerChoices(brokers.data);
-  const accounts = useBrokerAccounts();
-  const now = useNow();
-  const readiness = brokerReadiness(broker, accounts.data, now);
-  const live = broker !== PAPER;
-
-  // Logged in (from the popup or another tab): ask again for the funds and the checks.
-  useEffect(() => {
-    if (readiness === 'live') void queryClient.invalidateQueries({ queryKey: KEYS.all });
-  }, [readiness, queryClient]);
-
-  return (
-    <div className="mx-auto grid max-w-6xl gap-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-lg font-semibold tracking-tight">Trading</h1>
-          <p className="text-sm text-fg-muted">
-            No plan, no order: every trade states its entry, stop, target and reason, and passes
-            your{' '}
-            <Link href="/app/settings/trading" className="text-accent hover:underline">
-              trading rules
-            </Link>{' '}
-            before it is placed.{' '}
-            {live
-              ? `Checked on ${brokerName(broker)}'s live price and your funds there.`
-              : 'Prices here are simulated.'}
-          </p>
-        </div>
-        <div className="flex flex-wrap items-end gap-3">
-          {choices.length > 1 ? (
-            <Segmented
-              label="Broker"
-              value={broker}
-              options={choices.map((code) => ({
-                value: code,
-                label: brokerName(code),
-                className: code === PAPER ? undefined : 'bg-down text-white',
-              }))}
-              onChange={setBroker}
-              disabled={false}
-            />
-          ) : null}
-          {live ? (
-            <Badge tone="down">{brokerName(broker)} · real money</Badge>
-          ) : (
-            <Badge tone="warn">Paper · no real money</Badge>
-          )}
-        </div>
-      </div>
-      {canTrade ? null : (
-        <Alert tone="info">
-          Your role can look but not trade. Ask an admin for a role with “Place orders”.
-        </Alert>
-      )}
-      {live && readiness !== 'live' ? (
-        <BrokerLoginPrompt broker={broker} readiness={readiness} now={now} />
-      ) : null}
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
-        <div className="grid min-w-0 content-start gap-6">
-          <PlanTicket canTrade={canTrade} broker={broker} ready={readiness !== 'login' && readiness !== 'setup'} />
-          <Plans canTrade={canTrade} />
-        </div>
-        <div className="grid content-start gap-6">
-          <KillSwitchPanel canTrade={canTrade} />
-          <DisciplinePanel broker={broker} readiness={readiness} />
-          {live ? (
-            <BrokerFundsPanel broker={broker} readiness={readiness} />
-          ) : (
-            <>
-              <PricesPanel canTrade={canTrade} />
-              <AccountPanel canTrade={canTrade} />
-            </>
-          )}
-        </div>
-      </div>
-    </div>
-  );
+/** The trader's role has no trading rules yet (an admin sets them in Trading defaults). */
+export function rulesNotSet(error: unknown): boolean {
+  return error instanceof ApiError && error.code === RULES_NOT_SET;
 }
 
 /** Today's broker login is missing: the button opens the broker's login in a popup. */
-function BrokerLoginPrompt({
+export function BrokerLoginPrompt({
   broker,
   readiness,
   now,
@@ -187,7 +124,9 @@ function BrokerLoginPrompt({
     return (
       <Alert tone="warn">
         <span className="flex flex-wrap items-center justify-between gap-3">
-          <span>{name} is not connected yet. Add its API key and secret once, then log in each day.</span>
+          <span>
+            {name} is not connected yet. Add its API key and secret once, then log in each day.
+          </span>
           <Button asChild size="sm">
             <Link href="/app/settings/brokers">Connect {name}</Link>
           </Button>
@@ -220,30 +159,47 @@ function BrokerLoginPrompt({
 
 // ------------------------------------------------------------------ plan ticket
 
-function useDebounced<T>(value: T, ms: number): T {
-  const [debounced, setDebounced] = useState(value);
-  useEffect(() => {
-    const timer = setTimeout(() => setDebounced(value), ms);
-    return () => clearTimeout(timer);
-  }, [value, ms]);
-  return debounced;
-}
-
-function PlanTicket({
+export function PlanTicket({
   canTrade,
   broker,
   ready,
+  initial,
+  onPlaced,
+  onAdd,
 }: {
   canTrade: boolean;
   broker: string;
+  /**
+   * Set: the ticket adds its plan to a basket instead of placing it (the engine still checks it
+   * as it is typed); the plan is placed later with the basket.
+   */
+  onAdd?: (body: PlanBody) => void;
+  /** What the ticket starts with, e.g. the instrument and side picked in the watchlist. */
+  initial?: Partial<Ticket>;
+  /** After a plan is placed (not rejected), e.g. to close the ticket panel. */
+  onPlaced?: () => void;
   /** False while a live broker needs today's login: nothing can be checked or placed there. */
   ready: boolean;
 }) {
   const queryClient = useQueryClient();
-  const [ticket, setTicket] = useState<Ticket>(EMPTY_TICKET);
+  const [typed, setTicket] = useState<Ticket>(() => ({ ...EMPTY_TICKET, ...initial }));
+  /** What was picked from the instrument list, while the field still names it. */
+  const [picked, setPicked] = useState<InstrumentView | null>(null);
+  const listed =
+    picked && picked.instrument === typed.instrument.trim().toUpperCase() ? picked : null;
   // Kept across retries of the same ticket, so a double click or a resend places one plan;
   // renewed once the server has answered.
   const [clientKey, setClientKey] = useState(newClientKey);
+  const [moreOpen, setMoreOpen] = useState(false);
+  // What the entry can choose at this broker (product, variety, validity): the "More" options.
+  const choices = useQuery({
+    queryKey: KEYS.choices(broker),
+    queryFn: ({ signal }) => bff<BrokerChoices>(`trading/brokers/${broker}/choices`, { signal }),
+    enabled: canTrade,
+    staleTime: 10 * 60_000,
+  });
+  // What is sent: as typed, except a choice this broker does not offer, which is its default.
+  const ticket = fitChoices(typed, choices.data);
   const body = toBody(ticket, broker);
   // The engine is asked again 400 ms after the trader stops typing. Compared as text: the body
   // object is built anew on every render.
@@ -272,7 +228,9 @@ function PlanTicket({
         const failed = plan.checks.filter((c) => !c.passed).map((c) => c.message);
         toast.error(`Plan rejected: ${failed[0] ?? 'a rule was not met'}`);
       } else if (plan.status === 'FAILED') {
-        toast.error(`${plan.instrument}: ${plan.statusMessage ?? 'the entry did not reach the broker'}`);
+        toast.error(
+          `${plan.instrument}: ${plan.statusMessage ?? 'the entry did not reach the broker'}`,
+        );
       } else if (plan.orders.some(isUnsettled)) {
         toast(`${plan.instrument}: checking the entry with the broker. It is never sent twice.`);
         setTicket((t) => ({ ...EMPTY_TICKET, instrument: t.instrument }));
@@ -287,6 +245,7 @@ function PlanTicket({
         );
         setTicket((t) => ({ ...EMPTY_TICKET, instrument: t.instrument }));
       }
+      if (plan.status !== 'REJECTED' && plan.status !== 'FAILED') onPlaced?.();
       await queryClient.invalidateQueries({ queryKey: KEYS.all });
     },
     onError: async (error) => {
@@ -297,6 +256,20 @@ function PlanTicket({
   });
 
   const set = (patch: Partial<Ticket>) => setTicket((t) => ({ ...t, ...patch }));
+  // The broker refuses prices off the tick and quantities off the lot: say so before sending.
+  const steps =
+    listed && body
+      ? stepProblems(
+          listed,
+          [
+            { label: 'Entry price', value: body.entryPrice },
+            { label: 'Stop loss', value: body.stopPrice },
+            { label: 'Target', value: body.targetPrice },
+          ],
+          body.quantity,
+        )
+      : [];
+  const live = broker !== PAPER;
   const decision = settled && bodyKey !== null ? preview.data : undefined;
   const ratio = body
     ? rewardToRisk(
@@ -309,29 +282,47 @@ function PlanTicket({
 
   const onSubmit = (event: FormEvent) => {
     event.preventDefault();
-    if (body) submit.mutate(body);
+    if (!body) return;
+    if (onAdd) {
+      onAdd(body);
+      setTicket((t) => ({ ...EMPTY_TICKET, side: t.side }));
+      setPicked(null);
+      return;
+    }
+    submit.mutate(body);
   };
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Plan a trade{broker === PAPER ? '' : ` at ${brokerName(broker)}`}</CardTitle>
+        <CardTitle>
+          {onAdd ? 'Add a plan to the basket' : 'Plan a trade'}
+          {broker === PAPER ? '' : ` at ${brokerName(broker)}`}
+        </CardTitle>
         <CardDescription>
           Leave quantity empty and the engine sizes the position to your tightest limit.
-          {broker === PAPER ? null : ' Delivery (CNC) orders, placed at the broker for real.'}
+          {broker === PAPER ? null : ' Orders are placed at the broker for real.'}
         </CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={onSubmit} className="grid gap-4">
           <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_auto_auto]">
-            <FormField label="Instrument" hint="Exchange and symbol, e.g. NSE:INFY">
-              <Input
+            <FormField
+              label="Instrument"
+              hint={
+                listed
+                  ? `${listed.name ?? listed.symbol} · tick ${listed.tickSize}${listed.lotSize > 1 ? ` · lot ${listed.lotSize}` : ''}`
+                  : 'Search the list, or type EXCHANGE:SYMBOL'
+              }
+            >
+              <InstrumentPicker
                 value={ticket.instrument}
-                onChange={(e) => set({ instrument: e.target.value })}
-                placeholder="NSE:INFY"
-                autoComplete="off"
-                spellCheck={false}
-                className="uppercase"
+                onChange={(instrument) => set({ instrument })}
+                onPick={(item) => {
+                  setPicked(item);
+                  set({ instrument: item.instrument });
+                }}
+                canLoad={canTrade}
                 disabled={!canTrade}
               />
             </FormField>
@@ -361,7 +352,7 @@ function PlanTicket({
               <Input
                 inputMode="decimal"
                 value={ticket.entryType === 'LIMIT' ? ticket.entryPrice : ''}
-                onChange={(e) => set({ entryPrice: e.target.value })}
+                onChange={(e) => set({ entryPrice: decimalOnly(e.target.value) })}
                 placeholder={ticket.entryType === 'LIMIT' ? '0.00' : 'At market'}
                 disabled={!canTrade || ticket.entryType === 'MARKET'}
               />
@@ -370,7 +361,7 @@ function PlanTicket({
               <Input
                 inputMode="decimal"
                 value={ticket.stopPrice}
-                onChange={(e) => set({ stopPrice: e.target.value })}
+                onChange={(e) => set({ stopPrice: decimalOnly(e.target.value) })}
                 placeholder="0.00"
                 disabled={!canTrade}
               />
@@ -379,7 +370,7 @@ function PlanTicket({
               <Input
                 inputMode="decimal"
                 value={ticket.targetPrice}
-                onChange={(e) => set({ targetPrice: e.target.value })}
+                onChange={(e) => set({ targetPrice: decimalOnly(e.target.value) })}
                 placeholder="0.00"
                 disabled={!canTrade}
               />
@@ -388,49 +379,88 @@ function PlanTicket({
               <Input
                 inputMode="numeric"
                 value={ticket.quantity}
-                onChange={(e) => set({ quantity: e.target.value })}
+                onChange={(e) => set({ quantity: digitsOnly(e.target.value, 8) })}
                 placeholder={decision?.quantity ? `Auto: ${decision.quantity}` : 'Auto'}
                 disabled={!canTrade}
               />
             </FormField>
           </div>
-          <FormField
-            label="Why this trade?"
-            hint="Your setup in a sentence. Reviewed in your journal."
-          >
-            <Input
-              value={ticket.reason}
-              onChange={(e) => set({ reason: e.target.value })}
-              maxLength={500}
-              placeholder="Breakout above yesterday's high on volume"
-              disabled={!canTrade}
-            />
-          </FormField>
+
+          <div className="grid gap-3">
+            <button
+              type="button"
+              aria-expanded={moreOpen}
+              onClick={() => setMoreOpen((open) => !open)}
+              className="flex w-fit items-center gap-1.5 text-xs font-medium text-fg-muted hover:text-fg"
+            >
+              <ChevronDown
+                className={cn('size-3.5 transition-transform', moreOpen && 'rotate-180')}
+                aria-hidden
+              />
+              More: {moreSummary(ticket) ?? 'product, variety, validity'}
+            </button>
+            {moreOpen ? (
+              <MoreChoices
+                ticket={ticket}
+                set={set}
+                choices={choices.data}
+                error={choices.isError ? errorMessage(choices.error) : null}
+                disabled={!canTrade}
+              />
+            ) : moreProblems(ticket).length > 0 ? (
+              <p className="text-xs text-down">{moreProblems(ticket).join(' ')}</p>
+            ) : null}
+          </div>
 
           <CheckPreview
             body={body}
-            blocked={ready ? null : `Log in to ${brokerName(broker)} to see the checks on its live price and your funds.`}
+            blocked={
+              ready
+                ? null
+                : `Log in to ${brokerName(broker)} to see the checks on its live price and your funds.`
+            }
             decision={decision}
             loading={body !== null && (!settled || preview.isFetching)}
             error={settled && preview.isError ? errorMessage(preview.error) : null}
             ratio={ratio}
           />
 
+          {steps.length > 0 ? (
+            <Alert tone={live ? 'error' : 'warn'}>
+              {steps.join(' ')}
+              {live
+                ? ` ${brokerName(broker)} would refuse the order, so it cannot be sent.`
+                : ' A live broker would refuse this order.'}
+            </Alert>
+          ) : null}
+
           <div className="flex flex-wrap items-center justify-end gap-3">
             {decision && !decision.approved ? (
               <span className="text-xs text-fg-muted">
-                Sending it records a rejected plan in your journal.
+                {onAdd
+                  ? 'The engine would refuse it now; it is checked again when the basket is placed.'
+                  : 'Sending it records a rejected plan in your journal.'}
               </span>
             ) : null}
-            <Button
-              type="submit"
-              variant={ticket.side === 'LONG' ? 'buy' : 'sell'}
-              disabled={!canTrade || !ready || body === null}
-              loading={submit.isPending}
-            >
-              {ticket.side === 'LONG' ? 'Place buy plan' : 'Place sell plan'}
-              {broker === PAPER ? '' : ` at ${brokerName(broker)}`}
-            </Button>
+            {onAdd ? (
+              <Button
+                type="submit"
+                variant="secondary"
+                disabled={!canTrade || body === null || (live && steps.length > 0)}
+              >
+                Add {ticket.side === 'LONG' ? 'buy' : 'sell'} to the basket
+              </Button>
+            ) : (
+              <Button
+                type="submit"
+                variant={ticket.side === 'LONG' ? 'buy' : 'sell'}
+                disabled={!canTrade || !ready || body === null || (live && steps.length > 0)}
+                loading={submit.isPending}
+              >
+                {ticket.side === 'LONG' ? 'Place buy plan' : 'Place sell plan'}
+                {broker === PAPER ? '' : ` at ${brokerName(broker)}`}
+              </Button>
+            )}
           </div>
         </form>
       </CardContent>
@@ -438,7 +468,122 @@ function PlanTicket({
   );
 }
 
-function Segmented<T extends string>({
+/**
+ * The entry's product, variety and validity, from what the broker offers. Stop, target and exit
+ * are always regular orders for the day in the same product.
+ */
+function MoreChoices({
+  ticket,
+  set,
+  choices,
+  error,
+  disabled,
+}: {
+  ticket: Ticket;
+  set: (patch: Partial<Ticket>) => void;
+  choices: BrokerChoices | undefined;
+  error: string | null;
+  disabled: boolean;
+}) {
+  if (error) return <Alert tone="error">{error}</Alert>;
+  if (!choices) return <Skeleton className="h-24" />;
+  const fallback = defaultProductFor(choices, ticket.instrument);
+  const problems = moreProblems(ticket);
+  return (
+    <div className="grid gap-4 rounded-md border border-border p-3">
+      <div className="grid gap-4 sm:grid-cols-[minmax(0,14rem)_auto_auto]">
+        <label className="grid gap-1.5">
+          <span className="text-xs font-medium text-fg-muted">Product</span>
+          <select
+            value={ticket.product}
+            onChange={(e) => set({ product: e.target.value as Ticket['product'] })}
+            disabled={disabled}
+            className="h-9 w-full rounded-md border border-border bg-surface px-2 text-sm text-fg outline-none focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+          >
+            <option value="">
+              {fallback ? `Default: ${PRODUCT_LABEL[fallback]}` : 'Default for the exchange'}
+            </option>
+            {choices.products.map((p) => (
+              <option key={p} value={p}>
+                {PRODUCT_LABEL[p]}
+              </option>
+            ))}
+          </select>
+        </label>
+        <Segmented
+          label="Variety"
+          value={ticket.variety}
+          options={choices.varieties.map((v) => ({
+            value: v,
+            label: v === 'REGULAR' ? 'Regular' : v === 'AMO' ? 'AMO' : VARIETY_LABEL[v],
+          }))}
+          onChange={(variety) =>
+            // A GTT waits for a price: it is a limit for the day it fires.
+            set(variety === 'GTT' ? { variety, entryType: 'LIMIT', validity: 'DAY' } : { variety })
+          }
+          disabled={disabled}
+        />
+        <Segmented
+          label="Validity"
+          value={ticket.validity}
+          options={choices.validities.map((v) => ({ value: v, label: v === 'DAY' ? 'Day' : v }))}
+          onChange={(validity) => set({ validity })}
+          disabled={disabled}
+        />
+      </div>
+      {ticket.variety === 'ICEBERG' || ticket.validity === 'TTL' ? (
+        <div className="grid gap-4 sm:grid-cols-4">
+          {ticket.variety === 'ICEBERG' ? (
+            <FormField label="Iceberg legs" hint="Shown to the market in this many parts.">
+              <Input
+                inputMode="numeric"
+                value={ticket.icebergLegs}
+                onChange={(e) => set({ icebergLegs: digitsOnly(e.target.value, 2) })}
+                placeholder="2 to 50"
+                disabled={disabled}
+              />
+            </FormField>
+          ) : null}
+          {ticket.validity === 'TTL' ? (
+            <FormField label="Valid for (minutes)" hint="Cancelled if not filled by then.">
+              <Input
+                inputMode="numeric"
+                value={ticket.validityMinutes}
+                onChange={(e) => set({ validityMinutes: digitsOnly(e.target.value, 3) })}
+                placeholder="1 to 375"
+                disabled={disabled}
+              />
+            </FormField>
+          ) : null}
+        </div>
+      ) : null}
+      <ul className="grid gap-1 text-xs text-fg-subtle">
+        {ticket.variety === 'AMO' ? (
+          <li>{VARIETY_LABEL.AMO}: sent now, placed at the exchange when the market opens.</li>
+        ) : null}
+        {ticket.variety === 'GTT' ? (
+          <li>
+            GTT: waits at the broker, for up to a year, until the price reaches your entry; then a
+            limit order at that price is placed for the day. The price band does not apply.
+          </li>
+        ) : null}
+        {ticket.validity === 'IOC' ? (
+          <li>{VALIDITY_LABEL.IOC}: what does not fill at once is cancelled.</li>
+        ) : null}
+        <li>
+          These choices are for the entry. The exit is a market order in the same product.
+          {choices.varieties.includes('GTT')
+            ? ' A position held overnight (not MIS) gets its stop and target as one GTT, so they last past the close; an intraday one gets regular orders for the day.'
+            : ' Stop and target are regular orders for the day, in the same product.'}
+        </li>
+        {choices.note ? <li>{choices.note}</li> : null}
+      </ul>
+      {problems.length > 0 ? <p className="text-xs text-down">{problems.join(' ')}</p> : null}
+    </div>
+  );
+}
+
+export function Segmented<T extends string>({
   label,
   value,
   options,
@@ -582,7 +727,7 @@ const VIEWS: { view: PlanList; label: string }[] = [
   { view: 'RECENT', label: 'Recent' },
 ];
 
-function Plans({ canTrade }: { canTrade: boolean }) {
+export function Plans({ canTrade }: { canTrade: boolean }) {
   const queryClient = useQueryClient();
   const [view, setView] = useState<PlanList>('OPEN');
   const plans = useQuery({
@@ -689,8 +834,11 @@ function PlanRow({
   onAction: (action: 'exit' | 'cancel') => void;
 }) {
   const [open, setOpen] = useState(false);
+  const [changing, setChanging] = useState(false);
   const failed = plan.checks.filter((c) => !c.passed);
   const note = planNote(plan);
+  const can = canTrade ? changeable(plan) : null;
+  const gtt = shownGtt(plan);
   return (
     <li className="rounded-md border border-border">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-3 py-2 text-sm">
@@ -722,6 +870,9 @@ function PlanRow({
           {' · T '}
           {formatPrice(plan.targetPrice)}
         </span>
+        {plan.brokerCode === PAPER ? null : (
+          <span className="text-xs text-fg-subtle">{entrySummary(plan)}</span>
+        )}
         <Badge tone={statusTone(plan)}>
           {STATUS_LABEL[plan.status]}
           {plan.exitReason ? ` · ${EXIT_REASON_LABEL[plan.exitReason]}` : ''}
@@ -760,6 +911,18 @@ function PlanRow({
               Cancel
             </Button>
           ) : null}
+          {can ? (
+            <Button
+              size="sm"
+              variant="ghost"
+              aria-expanded={changing}
+              disabled={!changing && can.wait !== null}
+              title={can.wait ?? undefined}
+              onClick={() => setChanging((c) => !c)}
+            >
+              {changing ? 'Close' : 'Change'}
+            </Button>
+          ) : null}
           <Button size="sm" variant="ghost" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
             {open ? 'Hide' : 'Details'}
           </Button>
@@ -776,12 +939,12 @@ function PlanRow({
           {note}
         </p>
       ) : null}
+      {gtt ? <GttLine gtt={gtt} /> : null}
+      {changing && can ? (
+        <ChangeForm plan={plan} can={can} onDone={() => setChanging(false)} />
+      ) : null}
       {open ? (
         <div className="grid gap-3 border-t border-border px-3 py-3 text-xs">
-          <p>
-            <span className="text-fg-subtle">Reason: </span>
-            {plan.reason || '—'}
-          </p>
           {failed.length > 0 ? (
             <ul className="grid gap-1">
               {failed.map((c) => (
@@ -805,7 +968,125 @@ function PlanRow({
   );
 }
 
-const EVENT_LABEL: Record<string, string> = {
+/** The plan's GTT worth showing on its row: the live one, else the last that fired or ended. */
+function shownGtt(plan: PlanView): GttView | null {
+  const gtts = plan.gtts ?? [];
+  if (gtts.length === 0) return null;
+  return (
+    gtts.find(isLiveGtt) ??
+    (plan.status === 'PENDING_ENTRY' || plan.status === 'OPEN' ? (gtts.at(-1) ?? null) : null)
+  );
+}
+
+/** One line under a plan row: what its GTT holds at the broker, and how it stands. */
+export function GttLine({ gtt }: { gtt: GttView }) {
+  const note = gttNote(gtt);
+  return (
+    <p className="flex flex-wrap items-center gap-2 border-t border-border px-3 py-1.5 text-xs">
+      <Badge tone={isLiveGtt(gtt) ? 'accent' : gtt.state === 'FAILED' ? 'down' : 'neutral'}>
+        GTT · {GTT_STATE_LABEL[gtt.state]}
+      </Badge>
+      <span className="text-fg-muted tabular-nums">{gttSummary(gtt)}</span>
+      {note ? <span className="text-fg-subtle">{note}</span> : null}
+    </p>
+  );
+}
+
+/**
+ * Changes a plan's prices in place. A waiting entry's limit, stop and target; an open position's
+ * stop and target. order-service refuses a change that raises the risk or the money set aside,
+ * or moves the stop away from the price: a change may only make the trade safer.
+ */
+export function ChangeForm({
+  plan,
+  can,
+  onDone,
+}: {
+  plan: PlanView;
+  can: NonNullable<ReturnType<typeof changeable>>;
+  onDone: () => void;
+}) {
+  const queryClient = useQueryClient();
+  const [form, setForm] = useState({
+    entry: plan.entryPrice === null ? '' : String(plan.entryPrice),
+    stop: String(plan.stopPrice),
+    target: String(plan.targetPrice),
+  });
+  // One key per form: a double click or a retry sends the change once.
+  const [clientKey, setClientKey] = useState(newClientKey);
+  const [error, setError] = useState<string | null>(null);
+  const send = useMutation({
+    mutationFn: (body: ChangeBody) =>
+      bff<PlanView>(`trading/plans/${plan.id}/change`, { method: 'POST', body }),
+    onSuccess: async (changed, body) => {
+      if (gttFor(plan)) {
+        // A GTT change is answered before this returns: the plan has the new prices if it took.
+        const took =
+          (body.entryPrice === undefined || changed.entryPrice === body.entryPrice) &&
+          (body.stopPrice === undefined || changed.stopPrice === body.stopPrice) &&
+          (body.targetPrice === undefined || changed.targetPrice === body.targetPrice);
+        if (took) toast.success(`${changed.instrument}: GTT changed at the broker.`);
+        else toast(`${changed.instrument}: the GTT kept its prices; see the plan's journal.`);
+      } else if (changed.orders.some((o) => o.changePending))
+        toast(`${changed.instrument}: change sent; the old price holds until the broker confirms.`);
+      else toast.success(`${changed.instrument} changed.`);
+      setClientKey(newClientKey());
+      onDone();
+      await queryClient.invalidateQueries({ queryKey: KEYS.all });
+    },
+    onError: (e) => {
+      setClientKey(newClientKey());
+      setError(errorMessage(e));
+    },
+  });
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    const result = changeBody(plan, can, form, clientKey);
+    if (!result.ok) {
+      setError(result.error);
+      return;
+    }
+    setError(null);
+    send.mutate(result.body);
+  };
+  const field = (key: 'entry' | 'stop' | 'target', label: string) => (
+    <FormField label={label}>
+      <Input
+        inputMode="decimal"
+        value={form[key]}
+        onChange={(e) => setForm((f) => ({ ...f, [key]: decimalOnly(e.target.value) }))}
+        disabled={send.isPending}
+      />
+    </FormField>
+  );
+  return (
+    <form onSubmit={submit} className="grid gap-3 border-t border-border px-3 py-3 text-sm">
+      <div className="grid gap-3 sm:grid-cols-3">
+        {can.entry ? field('entry', 'Entry price') : null}
+        {field('stop', 'Stop loss')}
+        {field('target', 'Target')}
+      </div>
+      <p className="text-xs text-fg-muted">
+        {plan.status === 'OPEN'
+          ? 'The stop can only move closer to the price, never away.'
+          : 'A change may lower the risk or the money set aside, never raise them.'}
+        {can.left !== null ? ` ${can.left} of ${MAX_MODIFICATIONS} broker changes left.` : ''}
+        {gttFor(plan) ? ' The GTT at the broker is changed as a whole.' : ''}
+      </p>
+      {error ? <Alert tone="error">{error}</Alert> : null}
+      <div className="flex gap-2">
+        <Button type="submit" size="sm" loading={send.isPending} disabled={can.wait !== null}>
+          Send change
+        </Button>
+        <Button type="button" size="sm" variant="ghost" onClick={onDone}>
+          Cancel
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+export const EVENT_LABEL: Record<string, string> = {
   PLAN_ACCEPTED: 'Plan accepted',
   PLAN_REJECTED: 'Plan rejected',
   PLAN_CANCELLED: 'Plan cancelled',
@@ -831,10 +1112,40 @@ const EVENT_LABEL: Record<string, string> = {
   UPDATE_REFUSED: 'Broker update refused',
   ENTRY_FILLED_LATE: 'Entry filled late',
   EXTRA_FILL: 'Unexpected fill',
+  CHANGE_REQUESTED: 'Change asked for',
+  CHANGE_ACCEPTED: 'Change accepted by broker',
+  CHANGE_UNKNOWN: 'No answer to the change',
+  ORDER_CHANGED: 'Order changed',
+  CHANGE_FAILED: 'Change failed',
+  PLAN_CHANGED: 'Plan prices changed',
+  CHANGE_AFTER_FILL: 'Entry filled before the change',
+  GTT_CREATED: 'GTT created',
+  GTT_ACTIVE: 'GTT active at the broker',
+  GTT_UNKNOWN: 'No answer for the GTT',
+  GTT_FOUND: 'GTT found at the broker',
+  GTT_REFUSED: 'GTT refused',
+  GTT_NOT_FOUND: 'GTT never arrived',
+  GTT_NOT_PLACED: 'GTT not placed: day orders instead',
+  GTT_TRIGGERED: 'GTT fired',
+  GTT_ORDER_REFUSED: 'GTT order refused',
+  GTT_STOP_UNFILLED: 'GTT stop unfilled: exit at market',
+  GTT_DELETE_REQUESTED: 'GTT delete asked for',
+  GTT_DELETED: 'GTT deleted',
+  GTT_ENDED: 'GTT ended at the broker',
+  GTT_CHANGED: 'GTT changed',
+  GTT_PRICES_DIFFER: 'GTT prices taken from the broker',
+  TARGET_CANCELLED: 'Target cancelled by broker',
+  CONVERT_REQUESTED: 'Conversion asked for',
+  CONVERT_SENT: 'Conversion sent',
+  CONVERT_UNKNOWN: 'No answer for the conversion',
+  CONVERTED: 'Converted',
+  CONVERT_FAILED: 'Conversion failed',
+  CONVERT_DROPPED: 'Conversion dropped',
+  CONVERT_UNCERTAIN: 'Conversion not confirmed',
 };
 
 /** Alerts: something a person should look at. */
-const ALERTS = new Set([
+export const ALERTS = new Set([
   'STOP_REJECTED',
   'STOP_CANCELLED',
   'TARGET_REJECTED',
@@ -843,6 +1154,15 @@ const ALERTS = new Set([
   'UPDATE_REFUSED',
   'ENTRY_FILLED_LATE',
   'EXTRA_FILL',
+  'GTT_NOT_FOUND',
+  'GTT_NOT_PLACED',
+  'GTT_ORDER_REFUSED',
+  'GTT_STOP_UNFILLED',
+  'GTT_ENDED',
+  'GTT_PRICES_DIFFER',
+  'TARGET_CANCELLED',
+  'CONVERT_FAILED',
+  'CONVERT_UNCERTAIN',
 ]);
 
 function PlanOrders({ orders }: { orders: PlanView['orders'] }) {
@@ -868,11 +1188,20 @@ function PlanOrders({ orders }: { orders: PlanView['orders'] }) {
                 : formatPrice(o.triggerPrice ?? o.limitPrice)}
             </td>
             <td className="py-1">
-              <span className={cn(isUnsettled(o) && 'text-warn', o.status === 'REJECTED' && 'text-down')}>
+              <span
+                className={cn(
+                  isUnsettled(o) && 'text-warn',
+                  o.status === 'REJECTED' && 'text-down',
+                )}
+              >
                 {ORDER_STATUS_LABEL[o.status]}
-                {o.cancelRequested && (o.status === 'OPEN' || isUnsettled(o)) ? ' · cancelling' : ''}
+                {o.cancelRequested && (o.status === 'OPEN' || isUnsettled(o))
+                  ? ' · cancelling'
+                  : ''}
               </span>
-              {o.statusMessage ? <span className="block text-fg-muted">{o.statusMessage}</span> : null}
+              {o.statusMessage ? (
+                <span className="block text-fg-muted">{o.statusMessage}</span>
+              ) : null}
             </td>
             <td className="py-1 font-mono text-[11px] text-fg-muted">
               {o.tag} · {o.brokerOrderId ?? '—'}
@@ -888,13 +1217,17 @@ function PlanOrders({ orders }: { orders: PlanView['orders'] }) {
 function JournalCheckLine({ planId }: { planId: number }) {
   const check = useQuery({
     queryKey: KEYS.journalCheck(planId),
-    queryFn: ({ signal }) =>
-      bff<JournalCheck>(`trading/plans/${planId}/journal-check`, { signal }),
+    queryFn: ({ signal }) => bff<JournalCheck>(`trading/plans/${planId}/journal-check`, { signal }),
     enabled: false,
   });
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <Button size="sm" variant="ghost" loading={check.isFetching} onClick={() => void check.refetch()}>
+      <Button
+        size="sm"
+        variant="ghost"
+        loading={check.isFetching}
+        onClick={() => void check.refetch()}
+      >
         Verify journal
       </Button>
       {check.isError ? <span className="text-down">{errorMessage(check.error)}</span> : null}
@@ -941,18 +1274,18 @@ function PlanJournal({ planId }: { planId: number }) {
  * Limits and the account at the broker. A live broker is asked only while today's login is
  * live: its funds are read from the broker on every call.
  */
-function useStatus(broker: string = PAPER, enabled = true) {
+export function useStatus(broker: string = PAPER, enabled = true) {
   return useQuery({
     queryKey: KEYS.status(broker),
     queryFn: ({ signal }) =>
       bff<StatusView>(`trading/status?broker=${encodeURIComponent(broker)}`, { signal }),
     refetchInterval: 15_000,
     enabled,
-    retry: (failures, error) => !needsLogin(error) && failures < 2,
+    retry: (failures, error) => !needsLogin(error) && !rulesNotSet(error) && failures < 2,
   });
 }
 
-function KillSwitchPanel({ canTrade }: { canTrade: boolean }) {
+export function KillSwitchPanel({ canTrade }: { canTrade: boolean }) {
   const queryClient = useQueryClient();
   const status = useQuery({
     queryKey: KEYS.killSwitch,
@@ -1068,7 +1401,13 @@ function KillSwitchPanel({ canTrade }: { canTrade: boolean }) {
   );
 }
 
-function DisciplinePanel({ broker, readiness }: { broker: string; readiness: BrokerReadiness }) {
+export function DisciplinePanel({
+  broker,
+  readiness,
+}: {
+  broker: string;
+  readiness: BrokerReadiness;
+}) {
   const ready = readiness === 'paper' || readiness === 'live';
   const status = useStatus(broker, ready);
   const d = ready ? status.data?.discipline : undefined;
@@ -1087,7 +1426,9 @@ function DisciplinePanel({ broker, readiness }: { broker: string; readiness: Bro
             Shown once you are logged in to {brokerName(broker)} today.
           </p>
         ) : null}
-        {ready && status.isError ? <Alert tone="error">{errorMessage(status.error)}</Alert> : null}
+        {ready && status.isError && !rulesNotSet(status.error) ? (
+          <Alert tone="error">{errorMessage(status.error)}</Alert>
+        ) : null}
         {!d ? (
           ready && status.isPending ? (
             <Skeleton className="h-48" />
@@ -1183,7 +1524,7 @@ function Counter({ label, value, warn = false }: { label: string; value: string;
   );
 }
 
-function PricesPanel({ canTrade }: { canTrade: boolean }) {
+export function PricesPanel({ canTrade }: { canTrade: boolean }) {
   const queryClient = useQueryClient();
   const [text, setText] = useState('');
   const [problem, setProblem] = useState<string | null>(null);
@@ -1267,7 +1608,13 @@ function PricesPanel({ canTrade }: { canTrade: boolean }) {
 }
 
 /** Funds free at a live broker now, as the discipline engine sees them. Read-only. */
-function BrokerFundsPanel({ broker, readiness }: { broker: string; readiness: BrokerReadiness }) {
+export function BrokerFundsPanel({
+  broker,
+  readiness,
+}: {
+  broker: string;
+  readiness: BrokerReadiness;
+}) {
   const ready = readiness === 'live';
   const status = useStatus(broker, ready);
   const account = ready ? status.data?.account : undefined;
@@ -1307,7 +1654,7 @@ function BrokerFundsPanel({ broker, readiness }: { broker: string; readiness: Br
   );
 }
 
-function AccountPanel({ canTrade }: { canTrade: boolean }) {
+export function AccountPanel({ canTrade }: { canTrade: boolean }) {
   const queryClient = useQueryClient();
   const status = useStatus();
   const account = status.data?.account;
@@ -1359,7 +1706,7 @@ function AccountPanel({ canTrade }: { canTrade: boolean }) {
                 inputMode="numeric"
                 value={amount}
                 onChange={(e) => {
-                  setAmount(e.target.value);
+                  setAmount(digitsOnly(e.target.value));
                   setConfirming(false);
                 }}
                 aria-invalid={!valid ? true : undefined}

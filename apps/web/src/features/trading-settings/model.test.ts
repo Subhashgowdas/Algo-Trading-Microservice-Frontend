@@ -6,6 +6,10 @@ import {
   brokerScopesShown,
   checkValue,
   formatValue,
+  missingRules,
+  roleName,
+  sourceLabel,
+  whoCanChange,
 } from './model';
 
 const riskPerTrade: Definition = {
@@ -20,7 +24,6 @@ const riskPerTrade: Definition = {
   maxValue: 10,
   guardMin: 1,
   guardMax: 5,
-  defaultValue: '2',
   scopeType: 'GLOBAL',
   traderOverridable: true,
   loosening: 'UP',
@@ -41,11 +44,74 @@ describe('formatValue', () => {
 });
 
 describe('checkValue', () => {
-  it('lets a trader go below the guard rail but not the platform default', () => {
+  it('lets a trader go below the guard rail but not the admin', () => {
     expect(checkValue(riskPerTrade, '0.5', false)).toBeNull();
-    expect(checkValue(riskPerTrade, '0.5', true)).toMatch(/platform default must be 1 to 5%/);
+    expect(checkValue(riskPerTrade, '0.5', true)).toMatch(/admin's value must be 1 to 5%/);
     expect(checkValue(riskPerTrade, '11', false)).toMatch(/0.1 to 10%/);
     expect(checkValue(riskPerTrade, 'x', false)).toBe('Enter a number.');
+  });
+});
+
+function viewOf(definition: Definition, value: string | null): SettingView {
+  return {
+    definition,
+    scopes: [
+      {
+        scope: '*',
+        value,
+        source: value === null ? null : 'ROLE',
+        sourceScope: value === null ? null : '*',
+        sourceRole: value === null ? null : 'ROLE_TRADER',
+        ownValue: null,
+        inherited: value,
+        inheritedSource: value === null ? null : 'ROLE',
+        inheritedRole: value === null ? null : 'ROLE_TRADER',
+        pending: null,
+      },
+    ],
+  };
+}
+
+describe('roles', () => {
+  const roles = [
+    { code: 'ROLE_ADMIN', name: 'Admin', permissions: ['settings:defaults', 'settings:own'] },
+    { code: 'ROLE_TRADER', name: 'Trader', permissions: ['settings:own', 'broker:trade'] },
+    { code: 'ROLE_USER', name: 'User', permissions: ['profile'] },
+  ];
+
+  it('names a role from its code when the list does not have it', () => {
+    expect(roleName('ROLE_TRADER')).toBe('Trader');
+    expect(roleName('ROLE_RISK_DESK')).toBe('Risk desk');
+    expect(
+      roleName('ROLE_TRADER', [{ code: 'ROLE_TRADER', name: 'Day trader', permissions: [] }]),
+    ).toBe('Day trader');
+  });
+
+  it('tags a value with whose it is, never a built-in default', () => {
+    expect(sourceLabel('USER', null, '*', '*')).toBe('Yours');
+    expect(sourceLabel('USER', null, '*', 'ZERODHA')).toBe('Yours (all brokers)');
+    expect(sourceLabel('ROLE', 'ROLE_TRADER', '*', '*')).toBe('Admin · Trader role');
+    expect(sourceLabel(null, null)).toBe('Not set');
+  });
+
+  it('says who may change a setting', () => {
+    expect(whoCanChange({ traderOverridable: true }, roles)).toBe('Admin, Trader');
+    expect(whoCanChange({ traderOverridable: false }, roles)).toBe('Admin only');
+    expect(whoCanChange({ traderOverridable: true }, [roles[2]!])).toBe('Admin only');
+  });
+
+  it('lists the rules still empty', () => {
+    expect(
+      missingRules([
+        viewOf(riskPerTrade, null),
+        viewOf({ ...riskPerTrade, label: 'Cooldown' }, '15'),
+      ]),
+    ).toEqual(['Risk per trade']);
+    expect(
+      missingRules([
+        viewOf({ ...riskPerTrade, valueType: 'BOOLEAN', label: 'Pre-commitment' }, null),
+      ]),
+    ).toEqual([]);
   });
 });
 
@@ -54,21 +120,8 @@ describe('brokerScopesShown', () => {
     { code: 'ZERODHA', name: 'Zerodha' },
     { code: 'FYERS', name: 'Fyers' },
   ];
-  const view = (key: string, scopeType: 'GLOBAL' | 'BROKER', value = ''): SettingView => ({
-    definition: { ...riskPerTrade, key, scopeType },
-    scopes: [
-      {
-        scope: '*',
-        value,
-        source: 'DEFAULT',
-        sourceScope: null,
-        ownValue: null,
-        inherited: value,
-        inheritedSource: 'DEFAULT',
-        pending: null,
-      },
-    ],
-  });
+  const view = (key: string, scopeType: 'GLOBAL' | 'BROKER', value: string | null = null) =>
+    viewOf({ ...riskPerTrade, key, scopeType }, value);
 
   it('lists brokers for the daily loss limit only when it is per broker', () => {
     const dailyLoss = view('risk.dailyLoss.percent', 'BROKER');

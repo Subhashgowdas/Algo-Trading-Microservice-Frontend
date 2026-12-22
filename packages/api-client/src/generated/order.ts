@@ -11,7 +11,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["platform_1"];
+        get: operations["forRole"];
         put?: never;
         post?: never;
         delete?: never;
@@ -79,6 +79,86 @@ export interface paths {
         put?: never;
         post: operations["engage"];
         delete: operations["release"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/instruments/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["refresh"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/instruments/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["search"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/instruments/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["status_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/market/indices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["indices"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/market/quotes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["quotes"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -180,6 +260,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/trading/baskets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list"];
+        put?: never;
+        post: operations["create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/trading/baskets/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get"];
+        put: operations["update"];
+        post?: never;
+        delete: operations["delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/trading/baskets/{id}/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["check_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/trading/baskets/{id}/place": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["place"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/trading/brokers": {
         parameters: {
             query?: never;
@@ -188,6 +332,54 @@ export interface paths {
             cookie?: never;
         };
         get: operations["brokers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/trading/brokers/{code}/choices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["choices"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/trading/gtts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["gtts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/trading/holdings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["holdings"];
         put?: never;
         post?: never;
         delete?: never;
@@ -207,6 +399,38 @@ export interface paths {
         put?: never;
         post: operations["engageKillSwitch"];
         delete: operations["releaseKillSwitch"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/trading/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["orders"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/trading/orders/{id}/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["orderEvents"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -276,6 +500,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/trading/plans/{id}/change": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["change"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/trading/plans/{id}/convert": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["convert"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/trading/plans/{id}/events": {
         parameters: {
             query?: never;
@@ -324,6 +580,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/trading/positions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["positions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/trading/status": {
         parameters: {
             query?: never;
@@ -340,6 +612,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/watchlists": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["lists"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/watchlists/{list}/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["add"];
+        delete: operations["remove"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/watchlists/{list}/order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["reorder"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -349,12 +669,139 @@ export interface components {
             cash?: number;
             startingCapital?: number;
         };
+        AddBody: {
+            instrument: string;
+        };
+        BasketBody: {
+            brokerCode?: string;
+            items: components["schemas"]["ItemEntry"][];
+            name: string;
+        };
+        BasketView: {
+            brokerCode?: string;
+            /** Format: date-time */
+            createdAt?: string;
+            /** Format: int64 */
+            id?: number;
+            items?: components["schemas"]["ItemView"][];
+            name?: string;
+            /** Format: date-time */
+            updatedAt?: string;
+        };
+        BookOrder: {
+            averagePrice?: number;
+            brokerCode?: string;
+            brokerOrderId?: string;
+            brokerStatus?: string;
+            cancelRequested?: boolean;
+            changePending?: boolean;
+            /** Format: date-time */
+            createdAt?: string;
+            /** Format: date-time */
+            filledAt?: string;
+            /** Format: int32 */
+            filledQuantity?: number;
+            /** Format: int64 */
+            id?: number;
+            instrument?: string;
+            limitPrice?: number;
+            /** Format: int32 */
+            modifyCount?: number;
+            planExitRequested?: boolean;
+            /** Format: int64 */
+            planId?: number;
+            /** @enum {string} */
+            planSide?: "LONG" | "SHORT";
+            /** @enum {string} */
+            planStatus?: "REJECTED" | "PENDING_ENTRY" | "OPEN" | "CLOSED" | "CANCELLED" | "FAILED";
+            /** @enum {string} */
+            product?: "CNC" | "MIS" | "NRML" | "MTF";
+            /** Format: int32 */
+            quantity?: number;
+            /** @enum {string} */
+            role?: "ENTRY" | "STOP" | "TARGET" | "EXIT";
+            /** Format: date-time */
+            sentAt?: string;
+            /** @enum {string} */
+            side?: "BUY" | "SELL";
+            /** @enum {string} */
+            status?: "PENDING_SEND" | "OPEN" | "UNKNOWN" | "FILLED" | "CANCELLED" | "REJECTED";
+            statusMessage?: string;
+            tag?: string;
+            triggerPrice?: number;
+            /** @enum {string} */
+            type?: "MARKET" | "LIMIT" | "SL" | "SL_M";
+            /** Format: date-time */
+            updatedAt?: string;
+            /** @enum {string} */
+            validity?: "DAY" | "IOC" | "TTL";
+            /** Format: int32 */
+            validityMinutes?: number;
+            /** @enum {string} */
+            variety?: "REGULAR" | "AMO" | "CO" | "ICEBERG" | "AUCTION" | "GTT";
+            viaGtt?: boolean;
+        };
+        BrokerChoices: {
+            brokerCode?: string;
+            defaultProduct?: {
+                [key: string]: "CNC" | "MIS" | "NRML" | "MTF";
+            };
+            note?: string;
+            products?: ("CNC" | "MIS" | "NRML" | "MTF")[];
+            simulated?: boolean;
+            validities?: ("DAY" | "IOC" | "TTL")[];
+            varieties?: ("REGULAR" | "AMO" | "CO" | "ICEBERG" | "AUCTION" | "GTT")[];
+        };
+        BrokerHolding: {
+            averagePrice?: number;
+            dayChangePercent?: number;
+            instrument?: string;
+            lastPrice?: number;
+            pnl?: number;
+            /** Format: int32 */
+            quantity?: number;
+            /** Format: int32 */
+            t1Quantity?: number;
+        };
+        BrokerPositionView: {
+            averagePrice?: number;
+            instrument?: string;
+            lastPrice?: number;
+            managed?: boolean;
+            overnight?: boolean;
+            pnl?: number;
+            /** @enum {string} */
+            product?: "CNC" | "MIS" | "NRML" | "MTF";
+            /** Format: int32 */
+            quantity?: number;
+        };
+        ChangeBody: {
+            clientKey: string;
+            entryPrice?: number;
+            stopPrice?: number;
+            targetPrice?: number;
+        };
         Check: {
             code?: string;
             /** @enum {string} */
             layer?: "SAFETY" | "INSTRUMENT" | "CAPITAL" | "PLAN" | "BEHAVIOUR";
             message?: string;
             passed?: boolean;
+        };
+        CheckView: {
+            /** Format: date-time */
+            asOf?: string;
+            available?: number;
+            benefit?: number;
+            combined?: number;
+            enough?: boolean;
+            items?: components["schemas"]["ItemCheck"][];
+            note?: string;
+            separate?: number;
+        };
+        ConvertBody: {
+            /** @enum {string} */
+            product: "CNC" | "MIS" | "NRML" | "MTF";
         };
         Decision: {
             approved?: boolean;
@@ -368,7 +815,6 @@ export interface components {
             /** @enum {string} */
             category?: "RISK" | "EXPOSURE" | "BEHAVIOUR" | "STRATEGY" | "EXECUTION";
             choices?: string[];
-            defaultValue?: string;
             description?: string;
             /** Format: int32 */
             displayOrder?: number;
@@ -427,6 +873,39 @@ export interface components {
             price?: number;
             type?: string;
         };
+        GttView: {
+            brokerCode?: string;
+            brokerGttId?: string;
+            brokerStatus?: string;
+            /** Format: date-time */
+            createdAt?: string;
+            deleteRequested?: boolean;
+            /** @enum {string} */
+            firedLeg?: "ENTRY" | "STOP" | "TARGET";
+            /** Format: int64 */
+            id?: number;
+            instrument?: string;
+            lastPrice?: number;
+            limitPrice?: number;
+            message?: string;
+            /** Format: int64 */
+            planId?: number;
+            /** @enum {string} */
+            product?: "CNC" | "MIS" | "NRML" | "MTF";
+            /** Format: int32 */
+            quantity?: number;
+            /** @enum {string} */
+            role?: "ENTRY" | "PROTECT";
+            /** @enum {string} */
+            side?: "BUY" | "SELL";
+            /** @enum {string} */
+            state?: "PENDING_SEND" | "UNKNOWN" | "ACTIVE" | "TRIGGERED" | "DELETED" | "ENDED" | "FAILED";
+            targetLimit?: number;
+            targetTrigger?: number;
+            triggerPrice?: number;
+            /** Format: date-time */
+            updatedAt?: string;
+        };
         HistoryEntry: {
             /** Format: int64 */
             changedBy?: number;
@@ -438,8 +917,98 @@ export interface components {
             id?: number;
             key?: string;
             reason?: string;
+            role?: string;
             scope?: string;
             value?: string;
+        };
+        HoldingsView: {
+            /** Format: date-time */
+            asOf?: string;
+            error?: string;
+            holdings?: components["schemas"]["BrokerHolding"][];
+        };
+        IndexQuote: {
+            instrument?: string;
+            label?: string;
+            quote?: components["schemas"]["MarketQuote"];
+        };
+        Indices: {
+            indices?: components["schemas"]["IndexQuote"][];
+            loginNeeded?: boolean;
+            note?: string;
+        };
+        InstrumentView: {
+            exchange?: string;
+            /** Format: date */
+            expiry?: string;
+            instrument?: string;
+            instrumentType?: string;
+            /** Format: int32 */
+            lotSize?: number;
+            name?: string;
+            segment?: string;
+            strike?: number;
+            symbol?: string;
+            tickSize?: number;
+        };
+        ItemBody: {
+            entryPrice?: number;
+            /** @enum {string} */
+            entryType: "MARKET" | "LIMIT";
+            /** Format: int32 */
+            icebergLegs?: number;
+            instrument: string;
+            /** @enum {string} */
+            product?: "CNC" | "MIS" | "NRML" | "MTF";
+            /** Format: int32 */
+            quantity?: number;
+            /** @enum {string} */
+            side: "LONG" | "SHORT";
+            stopPrice: number;
+            targetPrice: number;
+            /** @enum {string} */
+            validity?: "DAY" | "IOC" | "TTL";
+            /** Format: int32 */
+            validityMinutes?: number;
+            /** @enum {string} */
+            variety?: "REGULAR" | "AMO" | "CO" | "ICEBERG" | "AUCTION" | "GTT";
+        };
+        ItemCheck: {
+            decision?: components["schemas"]["Decision"];
+            error?: string;
+            errorCode?: string;
+            /** Format: int64 */
+            itemId?: number;
+            margin?: number;
+        };
+        ItemEntry: {
+            /** Format: int64 */
+            id?: number;
+            request: components["schemas"]["ItemBody"];
+        };
+        ItemResult: {
+            code?: string;
+            /** Format: int64 */
+            itemId?: number;
+            message?: string;
+            /** @enum {string} */
+            outcome?: "PLACED" | "ALREADY_PLACED" | "REFUSED" | "FAILED" | "NOT_SENT";
+            plan?: components["schemas"]["PlanView"];
+        };
+        ItemView: {
+            /** Format: int64 */
+            id?: number;
+            /** Format: int64 */
+            orderId?: number;
+            /** Format: date-time */
+            placedAt?: string;
+            /** Format: int64 */
+            planId?: number;
+            /** @enum {string} */
+            planStatus?: "REJECTED" | "PENDING_ENTRY" | "OPEN" | "CLOSED" | "CANCELLED" | "FAILED";
+            /** Format: int32 */
+            position?: number;
+            request?: components["schemas"]["ItemBody"];
         };
         JournalCheck: {
             consistent?: boolean;
@@ -460,15 +1029,46 @@ export interface components {
             /** Format: date-time */
             releaseAt?: string;
         };
+        ListStatus: {
+            brokerCode?: string;
+            /** Format: int32 */
+            count?: number;
+            fresh?: boolean;
+            /** Format: date-time */
+            loadedAt?: string;
+            loading?: boolean;
+            problem?: string;
+        };
+        MarketQuote: {
+            /** Format: date-time */
+            at?: string;
+            change?: number;
+            changePercent?: number;
+            instrument?: string;
+            lastPrice?: number;
+            previousClose?: number;
+            source?: string;
+        };
+        MarketQuotes: {
+            loginNeeded?: boolean;
+            note?: string;
+            quotes?: components["schemas"]["MarketQuote"][];
+        };
+        OrderBody: {
+            instruments: string[];
+        };
         OrderView: {
             brokerOrderId?: string;
             cancelRequested?: boolean;
+            changePending?: boolean;
             fillPrice?: number;
             /** Format: date-time */
             filledAt?: string;
             /** Format: int64 */
             id?: number;
             limitPrice?: number;
+            /** Format: int32 */
+            modifyCount?: number;
             /** Format: int32 */
             quantity?: number;
             /** @enum {string} */
@@ -481,15 +1081,47 @@ export interface components {
             tag?: string;
             triggerPrice?: number;
             /** @enum {string} */
-            type?: "MARKET" | "LIMIT" | "SL_M";
+            type?: "MARKET" | "LIMIT" | "SL" | "SL_M";
         };
         OverridableRequest: {
             traderOverridable?: boolean;
+        };
+        OwnPosition: {
+            brokerCode?: string;
+            convertTargets?: ("CNC" | "MIS" | "NRML" | "MTF")[];
+            /** @enum {string} */
+            convertTo?: "CNC" | "MIS" | "NRML" | "MTF";
+            entryPrice?: number;
+            exitRequested?: boolean;
+            instrument?: string;
+            lastPrice?: number;
+            /** Format: date-time */
+            openedAt?: string;
+            /** Format: int64 */
+            planId?: number;
+            pnl?: number;
+            /** @enum {string} */
+            product?: "CNC" | "MIS" | "NRML" | "MTF";
+            /** @enum {string} */
+            protection?: "GTT" | "ORDERS" | "NONE";
+            /** Format: int32 */
+            quantity?: number;
+            /** @enum {string} */
+            side?: "LONG" | "SHORT";
+            stopPrice?: number;
+            targetPrice?: number;
         };
         Pending: {
             /** Format: date-time */
             effectiveFrom?: string;
             value?: string;
+        };
+        PlaceBody: {
+            clientKey: string;
+        };
+        PlaceView: {
+            complete?: boolean;
+            results?: components["schemas"]["ItemResult"][];
         };
         PlanBody: {
             brokerCode?: string;
@@ -497,20 +1129,31 @@ export interface components {
             entryPrice?: number;
             /** @enum {string} */
             entryType: "MARKET" | "LIMIT";
+            /** Format: int32 */
+            icebergLegs?: number;
             instrument: string;
+            /** @enum {string} */
+            product?: "CNC" | "MIS" | "NRML" | "MTF";
             /** Format: int32 */
             quantity?: number;
-            reason?: string;
             /** @enum {string} */
             side: "LONG" | "SHORT";
             stopPrice: number;
             targetPrice: number;
+            /** @enum {string} */
+            validity?: "DAY" | "IOC" | "TTL";
+            /** Format: int32 */
+            validityMinutes?: number;
+            /** @enum {string} */
+            variety?: "REGULAR" | "AMO" | "CO" | "ICEBERG" | "AUCTION" | "GTT";
         };
         PlanView: {
             brokerCode?: string;
             checks?: components["schemas"]["Check"][];
             /** Format: date-time */
             closedAt?: string;
+            /** @enum {string} */
+            convertTo?: "CNC" | "MIS" | "NRML" | "MTF";
             /** Format: date-time */
             createdAt?: string;
             entryFillPrice?: number;
@@ -519,18 +1162,28 @@ export interface components {
             entryPrice?: number;
             /** @enum {string} */
             entryType?: "MARKET" | "LIMIT";
+            /** @enum {string} */
+            entryValidity?: "DAY" | "IOC" | "TTL";
+            /** Format: int32 */
+            entryValidityMinutes?: number;
+            /** @enum {string} */
+            entryVariety?: "REGULAR" | "AMO" | "CO" | "ICEBERG" | "AUCTION" | "GTT";
             exitPrice?: number;
             /** @enum {string} */
-            exitReason?: "STOP" | "TARGET" | "MANUAL" | "NO_STOP";
+            exitReason?: "STOP" | "TARGET" | "MANUAL" | "NO_STOP" | "SQUARE_OFF";
             exitRequested?: boolean;
+            gtts?: components["schemas"]["GttView"][];
+            /** Format: int32 */
+            icebergLegs?: number;
             /** Format: int64 */
             id?: number;
             instrument?: string;
             orders?: components["schemas"]["OrderView"][];
+            /** @enum {string} */
+            product?: "CNC" | "MIS" | "NRML" | "MTF";
             /** Format: int32 */
             quantity?: number;
             realizedPnl?: number;
-            reason?: string;
             riskAmount?: number;
             /** @enum {string} */
             side?: "LONG" | "SHORT";
@@ -539,6 +1192,14 @@ export interface components {
             statusMessage?: string;
             stopPrice?: number;
             targetPrice?: number;
+        };
+        PositionsView: {
+            /** Format: date-time */
+            asOf?: string;
+            broker?: components["schemas"]["BrokerPositionView"][];
+            brokerError?: string;
+            plans?: components["schemas"]["OwnPosition"][];
+            priceError?: string;
         };
         PriceItem: {
             instrument: string;
@@ -558,15 +1219,21 @@ export interface components {
         };
         ScopeValue: {
             inherited?: string;
+            inheritedRole?: string;
             /** @enum {string} */
-            inheritedSource?: "USER" | "PLATFORM" | "DEFAULT";
+            inheritedSource?: "USER" | "ROLE";
             ownValue?: string;
             pending?: components["schemas"]["Pending"];
             scope?: string;
             /** @enum {string} */
-            source?: "USER" | "PLATFORM" | "DEFAULT";
+            source?: "USER" | "ROLE";
+            sourceRole?: string;
             sourceScope?: string;
             value?: string;
+        };
+        SearchResult: {
+            items?: components["schemas"]["InstrumentView"][];
+            list?: components["schemas"]["ListStatus"];
         };
         SetValueRequest: {
             reason?: string;
@@ -582,6 +1249,16 @@ export interface components {
             discipline?: components["schemas"]["DisciplineStatus"];
             killSwitch?: components["schemas"]["KillSwitchView"];
         };
+        WatchlistView: {
+            instruments?: string[];
+            /** Format: int32 */
+            number?: number;
+        };
+        Watchlists: {
+            lists?: components["schemas"]["WatchlistView"][];
+            /** Format: int32 */
+            maxPerList?: number;
+        };
     };
     responses: never;
     parameters: never;
@@ -591,9 +1268,10 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    platform_1: {
+    forRole: {
         parameters: {
-            query?: {
+            query: {
+                role: string;
                 brokers?: string[];
             };
             header?: never;
@@ -615,7 +1293,8 @@ export interface operations {
     };
     history_1: {
         parameters: {
-            query?: {
+            query: {
+                role: string;
                 key?: string;
             };
             header?: never;
@@ -637,7 +1316,9 @@ export interface operations {
     };
     set_1: {
         parameters: {
-            query?: never;
+            query: {
+                role: string;
+            };
             header?: never;
             path: {
                 key: string;
@@ -663,7 +1344,8 @@ export interface operations {
     };
     reset_1: {
         parameters: {
-            query?: {
+            query: {
+                role: string;
                 scope?: string;
             };
             header?: never;
@@ -771,6 +1453,112 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["KillSwitchView"];
+                };
+            };
+        };
+    };
+    refresh: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ListStatus"];
+                };
+            };
+        };
+    };
+    search: {
+        parameters: {
+            query: {
+                q: string;
+                exchange?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SearchResult"];
+                };
+            };
+        };
+    };
+    status_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ListStatus"];
+                };
+            };
+        };
+    };
+    indices: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Indices"];
+                };
+            };
+        };
+    };
+    quotes: {
+        parameters: {
+            query?: {
+                i?: string[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MarketQuotes"];
                 };
             };
         };
@@ -957,6 +1745,166 @@ export interface operations {
             };
         };
     };
+    list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["BasketView"][];
+                };
+            };
+        };
+    };
+    create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BasketBody"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["BasketView"];
+                };
+            };
+        };
+    };
+    get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["BasketView"];
+                };
+            };
+        };
+    };
+    update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BasketBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["BasketView"];
+                };
+            };
+        };
+    };
+    delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    check_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CheckView"];
+                };
+            };
+        };
+    };
+    place: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlaceBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PlaceView"];
+                };
+            };
+        };
+    };
     brokers: {
         parameters: {
             query?: never;
@@ -973,6 +1921,70 @@ export interface operations {
                 };
                 content: {
                     "*/*": string[];
+                };
+            };
+        };
+    };
+    choices: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["BrokerChoices"];
+                };
+            };
+        };
+    };
+    gtts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["GttView"][];
+                };
+            };
+        };
+    };
+    holdings: {
+        parameters: {
+            query: {
+                broker: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["HoldingsView"];
                 };
             };
         };
@@ -1037,6 +2049,48 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["KillSwitchView"];
+                };
+            };
+        };
+    };
+    orders: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["BookOrder"][];
+                };
+            };
+        };
+    };
+    orderEvents: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["EventView"][];
                 };
             };
         };
@@ -1155,6 +2209,58 @@ export interface operations {
             };
         };
     };
+    change: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangeBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PlanView"];
+                };
+            };
+        };
+    };
+    convert: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConvertBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PlanView"];
+                };
+            };
+        };
+    };
     events: {
         parameters: {
             query?: never;
@@ -1221,6 +2327,28 @@ export interface operations {
             };
         };
     };
+    positions: {
+        parameters: {
+            query?: {
+                broker?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PositionsView"];
+                };
+            };
+        };
+    };
     status: {
         parameters: {
             query?: {
@@ -1239,6 +2367,102 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["StatusView"];
+                };
+            };
+        };
+    };
+    lists: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Watchlists"];
+                };
+            };
+        };
+    };
+    add: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                list: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Watchlists"];
+                };
+            };
+        };
+    };
+    remove: {
+        parameters: {
+            query: {
+                instrument: string;
+            };
+            header?: never;
+            path: {
+                list: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Watchlists"];
+                };
+            };
+        };
+    };
+    reorder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                list: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Watchlists"];
                 };
             };
         };

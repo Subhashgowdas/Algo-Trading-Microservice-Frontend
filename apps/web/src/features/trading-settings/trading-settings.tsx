@@ -6,19 +6,29 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@algo
 import { Skeleton } from '@algotrade/ui/skeleton';
 import { toast } from '@algotrade/ui/toaster';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
 
 import { brokerKeys } from '@/features/brokers/query-keys';
 
 import { bff, errorMessage } from '@/lib/bff';
 import { formatDateTime } from '@/lib/format';
 
-import { ALL, type BrokerOption, type SettingView, formatValue } from './model';
+import {
+  ALL,
+  type BrokerOption,
+  type RoleOption,
+  type SettingView,
+  formatValue,
+  missingRules,
+  roleName,
+} from './model';
 import { type EditorMode, PrecommitNotice, SettingsEditor } from './settings-editor';
 
 interface HistoryEntry {
   id: number;
   key: string;
+  /** The role an admin's change was for; null for a trader's own change. */
+  role: string | null;
   scope: string;
   value: string | null;
   effectiveFrom: string;
@@ -32,7 +42,7 @@ const PATHS: Record<EditorMode, string> = {
   admin: 'admin/trading-settings',
 };
 
-/** Settings › Trading rules: the trader's own values on top of the platform defaults. */
+/** Settings › Trading rules: the admin's values for the trader's role, and their own on top. */
 export function TradingRules({ canEdit }: { canEdit: boolean }) {
   return (
     <TradingSettingsScreen
@@ -41,8 +51,8 @@ export function TradingRules({ canEdit }: { canEdit: boolean }) {
       intro={
         canEdit ? null : (
           <Alert tone="info">
-            Your role follows the platform defaults below. Ask an admin for a role with “Set one’s
-            own trading settings” to change them.
+            The admin sets these rules for your role. Ask an admin for a role with “Set one’s own
+            trading settings” to change the ones they leave open.
           </Alert>
         )
       }
@@ -50,33 +60,112 @@ export function TradingRules({ canEdit }: { canEdit: boolean }) {
   );
 }
 
-/** Admin › Trading defaults: the values every trader starts from. */
-export function TradingDefaultsAdmin() {
+/**
+ * Admin › Trading defaults: the values for each role. Nothing is set to begin with; a role whose
+ * rules are empty cannot trade until they are set here.
+ */
+export function TradingDefaultsAdmin({ canListRoles }: { canListRoles: boolean }) {
+  const roles = useQuery({
+    queryKey: ['admin', 'roles'],
+    queryFn: ({ signal }) => bff<RoleOption[]>('admin/roles', { signal }),
+    enabled: canListRoles,
+    staleTime: 60_000,
+  });
+  const [picked, setPicked] = useState<string | null>(null);
+  const [typed, setTyped] = useState('ROLE_TRADER');
+  const list = roles.data ?? [];
+  // Trader first when there is one: it is the role most users trade with.
+  const role = canListRoles
+    ? (picked ?? list.find((r) => r.code === 'ROLE_TRADER')?.code ?? list[0]?.code ?? null)
+    : /^ROLE_[A-Z][A-Z0-9_]{1,44}$/.test(typed)
+      ? typed
+      : null;
+
   return (
-    <TradingSettingsScreen
-      mode="admin"
-      intro={
-        <Alert tone="info">
-          These are the starting values for every trader, and they apply at once. A guard rail keeps
-          each default within safe limits (for example, risk per trade at least 1%). Untick “Traders
-          may change this” to make a default binding for everyone.
-        </Alert>
-      }
-    />
+    <div className="grid gap-6">
+      <Alert tone="info">
+        Set the trading rules for each role. Nothing is set to begin with: users of a role whose
+        rules are empty cannot trade until you set them. Your values apply at once and stay within a
+        guard rail (for example, risk per trade at least 1%). Untick “Traders may change this” to
+        make a value binding; turn on pre-commitment for a role to make traders’ looser changes wait
+        a day.
+      </Alert>
+      <Card>
+        <CardHeader>
+          <CardTitle>Role</CardTitle>
+          <CardDescription>The rules below are for users with this role.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          {canListRoles ? (
+            roles.isError ? (
+              <Alert tone="error">{errorMessage(roles.error)}</Alert>
+            ) : roles.isPending ? (
+              <Skeleton className="h-9 w-64" />
+            ) : (
+              <div role="radiogroup" aria-label="Role" className="flex flex-wrap gap-2">
+                {list.map((r) => (
+                  <button
+                    key={r.code}
+                    type="button"
+                    role="radio"
+                    aria-checked={r.code === role}
+                    onClick={() => setPicked(r.code)}
+                    className={
+                      r.code === role
+                        ? 'rounded-md border border-accent bg-accent px-3 py-1.5 text-sm text-accent-fg'
+                        : 'rounded-md border border-border px-3 py-1.5 text-sm text-fg-muted hover:text-fg'
+                    }
+                  >
+                    {r.name}
+                  </button>
+                ))}
+              </div>
+            )
+          ) : (
+            <label className="grid max-w-xs gap-1 text-sm">
+              Role code
+              <input
+                value={typed}
+                onChange={(e) => setTyped(e.target.value.toUpperCase().replace(/[^A-Z0-9_]/g, ''))}
+                className="rounded-md border border-border bg-surface px-3 py-1.5 font-mono text-sm"
+              />
+              <span className="text-xs text-fg-subtle">
+                Without “Manage roles” the role list cannot be shown; type a code such as
+                ROLE_TRADER.
+              </span>
+            </label>
+          )}
+        </CardContent>
+      </Card>
+      {role ? (
+        <TradingSettingsScreen key={role} mode="admin" role={role} roles={list} intro={null} />
+      ) : null}
+    </div>
   );
 }
 
 function TradingSettingsScreen({
   mode,
+  role = null,
+  roles = [],
   readOnly = false,
   intro,
 }: {
   mode: EditorMode;
+  /** Admin: the role whose values are shown and changed. */
+  role?: string | null;
+  roles?: RoleOption[];
   readOnly?: boolean;
   intro: ReactNode;
 }) {
   const queryClient = useQueryClient();
   const path = PATHS[mode];
+  /** "?role=ROLE_TRADER&" for the admin, "?" for the trader: every request names the role. */
+  const query = (params: Record<string, string>) => {
+    const all = role ? { role, ...params } : params;
+    const text = new URLSearchParams(all).toString();
+    return text ? `?${text}` : '';
+  };
 
   // The broker list comes from the broker catalogue; without it only "all brokers" values show.
   const brokers = useQuery({
@@ -91,11 +180,9 @@ function TradingSettingsScreen({
   });
   const codes = (brokers.data ?? []).map((b) => b.code).join(',');
   const settings = useQuery({
-    queryKey: [path, codes],
+    queryKey: [path, role, codes],
     queryFn: ({ signal }) =>
-      bff<SettingView[]>(codes ? `${path}?brokers=${encodeURIComponent(codes)}` : path, {
-        signal,
-      }),
+      bff<SettingView[]>(`${path}${query(codes ? { brokers: codes } : {})}`, { signal }),
     enabled: !brokers.isPending,
   });
 
@@ -104,12 +191,12 @@ function TradingSettingsScreen({
 
   const save = useMutation({
     mutationFn: ({ key, scope, value }: { key: string; scope: string; value: string }) =>
-      bff<SettingView>(`${path}/${key}`, { method: 'PUT', body: { scope, value } }),
+      bff<SettingView>(`${path}/${key}${query({})}`, { method: 'PUT', body: { scope, value } }),
     onSuccess: async (saved, { scope }) => {
       const line = saved.scopes.find((s) => s.scope === scope);
       if (line?.pending) {
         toast.success(
-          `Saved. ${saved.definition.label} becomes ${formatValue(saved.definition, line.pending.value)} on ${formatDateTime(line.pending.effectiveFrom)}.`,
+          `Saved. ${saved.definition.label} stays ${formatValue(saved.definition, line.value)} today and becomes ${formatValue(saved.definition, line.pending.value)} from ${formatDateTime(line.pending.effectiveFrom)}.`,
         );
       } else {
         toast.success(`${saved.definition.label} saved.`);
@@ -121,9 +208,9 @@ function TradingSettingsScreen({
 
   const clear = useMutation({
     mutationFn: ({ key, scope }: { key: string; scope: string }) =>
-      bff<SettingView>(`${path}/${key}?scope=${encodeURIComponent(scope)}`, { method: 'DELETE' }),
+      bff<SettingView>(`${path}/${key}${query({ scope })}`, { method: 'DELETE' }),
     onSuccess: async (saved) => {
-      toast.success(`${saved.definition.label} reset.`);
+      toast.success(`${saved.definition.label} updated.`);
       await refresh();
     },
     onError,
@@ -152,10 +239,13 @@ function TradingSettingsScreen({
       {settings.data ? (
         <>
           {mode === 'trader' ? <PrecommitNotice views={settings.data} /> : null}
+          <MissingRules mode={mode} role={role} views={settings.data} />
           <SettingsEditor
             mode={mode}
             views={settings.data}
             brokers={brokers.data ?? []}
+            roles={roles}
+            role={role}
             readOnly={readOnly}
             actions={{
               save: (key, scope, value) => save.mutateAsync({ key, scope, value }).catch(() => {}),
@@ -166,7 +256,7 @@ function TradingSettingsScreen({
                   : undefined,
             }}
           />
-          <RecentChanges mode={mode} views={settings.data} />
+          <RecentChanges mode={mode} role={role} views={settings.data} />
         </>
       ) : settings.isPending ? (
         <Skeleton className="h-96" />
@@ -175,10 +265,39 @@ function TradingSettingsScreen({
   );
 }
 
-function RecentChanges({ mode, views }: { mode: EditorMode; views: SettingView[] }) {
-  const path = `${PATHS[mode]}/history`;
+/** Rules still empty at all brokers: a trader cannot trade until every one is set. */
+function MissingRules({
+  mode,
+  role,
+  views,
+}: {
+  mode: EditorMode;
+  role: string | null;
+  views: SettingView[];
+}) {
+  const missing = missingRules(views);
+  if (missing.length === 0) return null;
+  return (
+    <Alert tone="warn">
+      {mode === 'admin'
+        ? `Not set for ${roleName(role)} yet: ${missing.join(', ')}. Users with only this role cannot trade until these are set.`
+        : `Not set for your role yet: ${missing.join(', ')}. You cannot trade until the admin sets them.`}
+    </Alert>
+  );
+}
+
+function RecentChanges({
+  mode,
+  role,
+  views,
+}: {
+  mode: EditorMode;
+  role: string | null;
+  views: SettingView[];
+}) {
+  const path = `${PATHS[mode]}/history${role ? `?role=${encodeURIComponent(role)}` : ''}`;
   const history = useQuery({
-    queryKey: [PATHS[mode], 'history'],
+    queryKey: [PATHS[mode], 'history', role],
     queryFn: ({ signal }) => bff<HistoryEntry[]>(path, { signal }),
   });
   const byKey = new Map(views.map((v) => [v.definition.key, v.definition]));
@@ -190,7 +309,7 @@ function RecentChanges({ mode, views }: { mode: EditorMode; views: SettingView[]
         <CardTitle>Recent changes</CardTitle>
         <CardDescription>
           {mode === 'admin'
-            ? 'Every change to the platform defaults is kept.'
+            ? `Every change to the ${roleName(role)} role's values is kept.`
             : 'Every change you made is kept, with when it took effect.'}
         </CardDescription>
       </CardHeader>
@@ -211,7 +330,7 @@ function RecentChanges({ mode, views }: { mode: EditorMode; views: SettingView[]
                   ) : null}
                   {' → '}
                   {entry.value === null
-                    ? 'reset'
+                    ? 'cleared'
                     : definition
                       ? formatValue(definition, entry.value)
                       : entry.value}
