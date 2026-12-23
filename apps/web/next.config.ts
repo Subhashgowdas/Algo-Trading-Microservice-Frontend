@@ -36,6 +36,13 @@ const config: NextConfig = {
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }];
   },
+  // Sign-up and password reset moved (old links in emails and bookmarks keep working).
+  async redirects() {
+    return [
+      { source: '/register', destination: '/signup', permanent: true },
+      { source: '/reset-password', destination: '/forgot-password', permanent: true },
+    ];
+  },
 };
 
 export default config;

@@ -5,6 +5,7 @@ import { randomBytes } from 'node:crypto';
 import { serverEnv } from '../env';
 import { redis } from '../redis';
 import { hashSessionId, newSessionId, open, seal } from './crypto';
+import { nextCutoff } from './cutoff';
 
 /**
  * Web sessions in Redis. The browser only has the session id (HttpOnly cookie); the tokens the
@@ -33,7 +34,8 @@ const TOUCH_INTERVAL_MS = 60_000;
 
 let devKey: Buffer | undefined;
 
-function key(): Buffer {
+/** The key that encrypts server-side session data (also the sign-in flow cookie). */
+export function encryptionKey(): Buffer {
   const env = serverEnv();
   if (env.sessionKey) return env.sessionKey;
   // Development without SESSION_ENCRYPTION_KEY: a random key per server start (sessions do not
@@ -48,11 +50,15 @@ function key(): Buffer {
 const redisKey = (id: string) => SESSION_PREFIX + hashSessionId(id);
 const userIndexKey = (userId: number) => USER_INDEX_PREFIX + userId;
 
-/** Seconds this session may still live: the idle timeout, capped by its absolute lifetime. */
+/**
+ * Seconds this session may still live: the idle timeout, capped by its absolute lifetime and by
+ * the daily cutoff (the first one after sign-in).
+ */
 export function ttlSeconds(session: Pick<WebSession, 'createdAt'>, now: number): number {
   const env = serverEnv();
-  const absoluteLeft = Math.floor((session.createdAt + env.maxAgeSeconds * 1000 - now) / 1000);
-  return Math.min(env.idleTimeoutSeconds, absoluteLeft);
+  let endsAt = session.createdAt + env.maxAgeSeconds * 1000;
+  if (env.dailyCutoff) endsAt = Math.min(endsAt, nextCutoff(session.createdAt, env.dailyCutoff));
+  return Math.min(env.idleTimeoutSeconds, Math.floor((endsAt - now) / 1000));
 }
 
 export async function createSession(
@@ -75,7 +81,7 @@ export async function readSession(id: string): Promise<WebSession | null> {
   const k = redisKey(id);
   const sealed = await redis().get(k);
   if (!sealed) return null;
-  const json = open(sealed, key(), k);
+  const json = open(sealed, encryptionKey(), k);
   if (!json) {
     await redis().del(k); // unreadable (key rotated or tampered): treat as signed out
     return null;
@@ -120,5 +126,5 @@ async function write(id: string, session: WebSession): Promise<void> {
   const ttl = ttlSeconds(session, Date.now());
   if (ttl <= 0) return;
   const k = redisKey(id);
-  await redis().set(k, seal(JSON.stringify(session), key(), k), 'EX', ttl);
+  await redis().set(k, seal(JSON.stringify(session), encryptionKey(), k), 'EX', ttl);
 }

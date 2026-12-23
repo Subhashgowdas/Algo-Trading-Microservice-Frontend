@@ -1,26 +1,20 @@
 import { cn } from '@algotrade/ui/cn';
 import Link from 'next/link';
 
-/** The AlgoTrade mark: a rising trend line in a rounded square. */
+/** The AlgoTrade mark: an "A" peak with a marker point, in a rounded square of the brand colour. */
 export function LogoMark({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 32 32" className={cn('size-7', className)} aria-hidden>
-      <defs>
-        <linearGradient id="at-mark" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="var(--accent)" />
-          <stop offset="1" stopColor="var(--up)" />
-        </linearGradient>
-      </defs>
-      <rect width="32" height="32" rx="8" className="fill-surface-2" />
+      <rect width="32" height="32" rx="9" className="fill-accent" />
       <path
-        d="M7 21.5l5.5-6.5 4.5 3.5 8-10"
+        d="M9 23.5 16 8.5l7 15"
         fill="none"
-        stroke="url(#at-mark)"
+        className="stroke-accent-fg"
         strokeWidth="2.8"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <circle cx="25" cy="8.5" r="2.2" fill="var(--up)" />
+      <circle cx="16" cy="19" r="2.2" className="fill-accent-fg" />
     </svg>
   );
 }
@@ -31,13 +25,13 @@ export function Logo({ href = '/', className }: { href?: '/' | '/app'; className
     <Link
       href={href}
       className={cn(
-        'flex items-center gap-2.5 text-[15px] font-semibold tracking-tight',
+        'flex items-center gap-2.5 text-[15px] font-semibold tracking-tight no-underline',
         className,
       )}
     >
       <LogoMark />
       <span>
-        Algo<span className="text-accent">Trade</span>
+        Algo<span className="font-normal text-fg-muted">Trade</span>
       </span>
     </Link>
   );

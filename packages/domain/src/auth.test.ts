@@ -2,11 +2,15 @@ import { describe, expect, it } from 'vitest';
 
 import {
   emailSchema,
+  firstUnmetPasswordRule,
   loginSchema,
+  newPasswordFormSchema,
   newPasswordSchema,
-  registerCompleteSchema,
-  resetPasswordSchema,
+  normalizeBackupCode,
+  passwordStrength,
   safeReturnPath,
+  signupSchema,
+  twoFactorSchema,
 } from './auth';
 
 describe('emailSchema', () => {
@@ -19,53 +23,78 @@ describe('emailSchema', () => {
   });
 });
 
-describe('newPasswordSchema', () => {
-  it('needs 8 characters, like the backend', () => {
-    expect(newPasswordSchema.safeParse('1234567').success).toBe(false);
-    expect(newPasswordSchema.safeParse('12345678').success).toBe(true);
+describe('password rules (auth-service PasswordPolicy)', () => {
+  it.each([
+    ['Short1a', 'Use at least 12 characters.'],
+    ['alllowercase1234', 'Use both upper and lower case letters.'],
+    ['NoNumbersAtAllHere', 'Add at least one number.'],
+  ])('%j breaks: %s', (password, message) => {
+    expect(firstUnmetPasswordRule(password)?.message).toBe(message);
+    const result = newPasswordSchema.safeParse(password);
+    expect(result.success).toBe(false);
+    expect(result.error?.issues[0]?.message).toBe(message);
   });
 
-  it('rejects passwords bcrypt would silently cut', () => {
-    expect(newPasswordSchema.safeParse('a'.repeat(72)).success).toBe(true);
-    expect(newPasswordSchema.safeParse('a'.repeat(73)).success).toBe(false);
-    expect(newPasswordSchema.safeParse('é'.repeat(37)).success).toBe(false); // 74 bytes
+  it('accepts a password meeting every required rule; the symbol is optional', () => {
+    expect(newPasswordSchema.safeParse('PlanBeforeTrade9').success).toBe(true);
+    expect(newPasswordSchema.safeParse('Plan-before-trade9').success).toBe(true);
+  });
+
+  it('counts characters, not bytes', () => {
+    expect(firstUnmetPasswordRule('Éééééééééé1a')).toBeUndefined();
+    expect(newPasswordSchema.safeParse(`Aa1${'x'.repeat(126)}`).success).toBe(false); // 129
+  });
+
+  it('the meter rises with each rule and stays low while too short', () => {
+    expect(passwordStrength('')).toBe(0);
+    expect(passwordStrength('Ab1!')).toBe(1);
+    expect(passwordStrength('abcdefghijkl')).toBe(1);
+    expect(passwordStrength('Abcdefghijkl')).toBe(2);
+    expect(passwordStrength('Abcdefghijk1')).toBe(3);
+    expect(passwordStrength('Abcdefghij-1')).toBe(4);
+    expect(passwordStrength('Abcdefghijklmnop1')).toBe(4); // a long passphrase counts as the symbol
   });
 });
 
 describe('form schemas', () => {
-  it('login keeps the password untouched', () => {
+  it('login keeps the password untouched and trusts nothing by default', () => {
     expect(loginSchema.parse({ email: 'A@B.CO', password: ' spaced ' })).toEqual({
       email: 'a@b.co',
       password: ' spaced ',
+      trustDevice: false,
     });
   });
 
-  it('register needs matching passwords and a 6-digit code', () => {
-    const base = {
-      email: 'a@b.co',
-      otp: '123456',
-      password: 'long-password-1',
-      confirmPassword: 'x',
-    };
-    const mismatch = registerCompleteSchema.safeParse(base);
+  it('sign-up needs the terms accepted; product emails are optional and off', () => {
+    const base = { email: 'a@b.co', password: 'Plan-before-trade9' };
+    expect(signupSchema.safeParse(base).success).toBe(false);
+    expect(signupSchema.safeParse({ ...base, acceptTerms: false }).success).toBe(false);
+    expect(signupSchema.parse({ ...base, acceptTerms: true }).marketing).toBe(false);
+  });
+
+  it('two-factor takes 6 digits or a backup code however it is typed', () => {
+    expect(twoFactorSchema.safeParse({ code: '123456' }).success).toBe(true);
+    expect(twoFactorSchema.safeParse({ code: '12345' }).success).toBe(false);
+    expect(twoFactorSchema.safeParse({ method: 'BACKUP_CODE', code: 'abcde fghjk' }).success).toBe(
+      true,
+    );
+    expect(twoFactorSchema.safeParse({ method: 'BACKUP_CODE', code: '123456' }).success).toBe(
+      false,
+    );
+    expect(normalizeBackupCode('abcde-fghjk')).toBe('ABCDEFGHJK');
+  });
+
+  it('a new password must be typed twice the same', () => {
+    const mismatch = newPasswordFormSchema.safeParse({
+      password: 'Plan-before-trade9',
+      confirmPassword: 'Plan-before-trade8',
+    });
     expect(mismatch.success).toBe(false);
     expect(mismatch.error?.issues[0]?.path).toEqual(['confirmPassword']);
     expect(
-      registerCompleteSchema.safeParse({ ...base, confirmPassword: base.password }).success,
-    ).toBe(true);
-    expect(
-      registerCompleteSchema.safeParse({ ...base, otp: '12a456', confirmPassword: base.password })
-        .success,
-    ).toBe(false);
-  });
-
-  it('reset needs matching passwords', () => {
-    expect(
-      resetPasswordSchema.safeParse({
-        email: 'a@b.co',
-        token: '654321',
-        newPassword: 'long-password-1',
-        confirmPassword: 'long-password-1',
+      newPasswordFormSchema.safeParse({
+        password: 'Plan-before-trade9',
+        confirmPassword: 'Plan-before-trade9',
       }).success,
     ).toBe(true);
   });

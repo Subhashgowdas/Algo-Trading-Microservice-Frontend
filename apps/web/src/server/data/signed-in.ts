@@ -6,7 +6,8 @@ import { SessionRequiredError } from '../backend';
 
 /**
  * Runs a page's data load. If the session ends while loading (for example the refresh token was
- * revoked from another browser), the user is sent to sign in and brought back to `returnTo`.
+ * revoked from another browser), the user is told on /session-expired, signs in again and comes
+ * back to `returnTo`.
  * Other errors reach the nearest error.tsx.
  */
 export async function loadSignedIn<T>(load: () => Promise<T>, returnTo: string): Promise<T> {
@@ -14,7 +15,7 @@ export async function loadSignedIn<T>(load: () => Promise<T>, returnTo: string):
     return await load();
   } catch (error) {
     if (error instanceof SessionRequiredError) {
-      redirect(`/login?next=${encodeURIComponent(returnTo)}&expired=1`);
+      redirect(`/session-expired?next=${encodeURIComponent(returnTo)}`);
     }
     throw error;
   }

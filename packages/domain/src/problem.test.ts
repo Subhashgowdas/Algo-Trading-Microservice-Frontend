@@ -42,6 +42,14 @@ describe('toProblem', () => {
     });
     expect(toProblem(400, { errors: { email: 1 } }).errors).toBeUndefined();
   });
+
+  it('reads the security starter field errors and the sign-in attempts left', () => {
+    expect(toProblem(400, { fieldErrors: { acceptTerms: 'Accept the Terms' } }).errors).toEqual({
+      acceptTerms: 'Accept the Terms',
+    });
+    expect(toProblem(401, { code: 'INVALID_CREDENTIALS', attemptsLeft: 2 }).attemptsLeft).toBe(2);
+    expect(toProblem(401, { code: 'INVALID_CREDENTIALS' }).attemptsLeft).toBeUndefined();
+  });
 });
 
 describe('ApiError', () => {

@@ -60,10 +60,18 @@ export const getSession = cache(async (): Promise<CurrentSession | null> => {
   return session ? { id, session } : null;
 });
 
-/** For pages behind sign-in: the session, or a redirect to /login that comes back here. */
+/**
+ * For pages behind sign-in: the session, or a redirect that comes back here after sign-in. A
+ * browser that still has the cookie had a session that ended (daily cutoff, idle timeout, signed
+ * out elsewhere): it is told so on /session-expired; any other goes straight to /login.
+ */
 export async function requireSession(returnTo = '/app'): Promise<CurrentSession> {
   const current = await getSession();
-  if (!current) redirect(`/login?next=${encodeURIComponent(returnTo)}`);
+  if (!current) {
+    const hadSession = (await cookies()).has(serverEnv().sessionCookieName);
+    const next = encodeURIComponent(returnTo);
+    redirect(hadSession ? `/session-expired?next=${next}` : `/login?next=${next}`);
+  }
   return current;
 }
 

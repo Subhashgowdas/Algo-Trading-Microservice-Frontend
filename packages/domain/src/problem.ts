@@ -12,6 +12,8 @@ export interface ApiProblem {
   /** Field errors from bean validation, when the backend sends them. */
   errors?: Record<string, string> | undefined;
   brokerCode?: string | undefined;
+  /** Sign-in: wrong passwords left before the account locks (sent from the third failure). */
+  attemptsLeft?: number | undefined;
 }
 
 /**
@@ -27,9 +29,14 @@ export const ProblemCode = {
   InvalidRefreshToken: 'INVALID_REFRESH_TOKEN',
   TooManyRequests: 'TOO_MANY_REQUESTS',
   EmailAlreadyRegistered: 'EMAIL_ALREADY_REGISTERED',
-  EmailNotRegistered: 'EMAIL_NOT_REGISTERED',
   InvalidCode: 'INVALID_CODE',
   WeakPassword: 'WEAK_PASSWORD',
+  PasswordReused: 'PASSWORD_REUSED',
+  AccountLocked: 'ACCOUNT_LOCKED',
+  ChallengeExpired: 'CHALLENGE_EXPIRED',
+  RegistrationExpired: 'REGISTRATION_EXPIRED',
+  ResetExpired: 'RESET_EXPIRED',
+  TwoFactorRequired: 'TWO_FACTOR_REQUIRED',
   EmailUnavailable: 'EMAIL_UNAVAILABLE',
   ValidationFailed: 'VALIDATION_FAILED',
   AccessDenied: 'ACCESS_DENIED',
@@ -57,8 +64,14 @@ export function toProblem(status: number, body: unknown): ApiProblem {
     detail,
     requestId: str(b.requestId),
     retryAfterSeconds: typeof b.retryAfterSeconds === 'number' ? b.retryAfterSeconds : undefined,
-    errors: isStringRecord(b.errors) ? b.errors : undefined,
+    // algotrade-security-starter sends "fieldErrors"; "errors" is the older name.
+    errors: isStringRecord(b.fieldErrors)
+      ? b.fieldErrors
+      : isStringRecord(b.errors)
+        ? b.errors
+        : undefined,
     brokerCode: str(b.brokerCode),
+    attemptsLeft: typeof b.attemptsLeft === 'number' ? b.attemptsLeft : undefined,
   };
 }
 

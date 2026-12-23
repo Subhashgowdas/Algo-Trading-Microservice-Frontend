@@ -2,3 +2,149 @@
 
 /* Classes used only in this app. */
 @source '../';
+
+/*
+ * Public marketing pages. The app itself is dark first; these pages follow the visitor's system
+ * setting (light or dark). They redefine the same token names, so shared components (Button,
+ * Badge) keep working unchanged. Subtrees marked `scheme-dark` (the product previews) always
+ * use the dark values; they are repeated there because browsers resolve light-dark() where a
+ * token is declared, not where it is used.
+ */
+.marketing {
+  color-scheme: light dark;
+  --bg: light-dark(#fbfbfd, #07090e);
+  --surface: light-dark(#ffffff, #10141d);
+  --surface-2: light-dark(#f1f3f8, #0d1018);
+  --border: light-dark(#e3e6ee, #1f2533);
+  --border-strong: light-dark(#d5d9e3, #2a3142);
+  --fg: light-dark(#0a0d14, #eef1f7);
+  --fg-muted: light-dark(#4b5263, #a8b0c2);
+  --fg-subtle: light-dark(#5b6274, #7d8598);
+  --accent: light-dark(#2b5cff, #6f93ff);
+  --accent-fg: light-dark(#ffffff, #050a1f);
+  --up: light-dark(#0a7a4f, #3ee0a1);
+  --down: light-dark(#b42330, #ff7a82);
+  --warn: light-dark(#9a5b00, #f5a524);
+  --ring: light-dark(rgb(43 92 255 / 0.5), rgb(111 147 255 / 0.6));
+  /* Geist for these pages only (loaded by the page); Tailwind's font-mono reads this name. */
+  --font-jetbrains-mono: var(--font-geist-mono);
+
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-geist), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.marketing .scheme-dark {
+  color-scheme: dark;
+  --bg: #07090e;
+  --surface: #10141d;
+  --surface-2: #171c28;
+  --border: #1f2533;
+  --border-strong: #2a3142;
+  --fg: #eef1f7;
+  --fg-muted: #a8b0c2;
+  --fg-subtle: #7d8598;
+  --accent: #6f93ff;
+  --accent-fg: #050a1f;
+  --up: #3ee0a1;
+  --down: #ff7a82;
+  --warn: #f5a524;
+  --ring: rgb(111 147 255 / 0.6);
+  color: var(--fg);
+}
+
+/* Floating cards on the hero preview drift gently (off under reduced motion). */
+@keyframes marketing-bob {
+  50% {
+    transform: translateY(-8px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .marketing .bob {
+    animation: marketing-bob 6s ease-in-out infinite;
+  }
+}
+
+/*
+ * Sign-in pages (app/(auth)): screens fade in; the brand panel's slides enter with a staggered
+ * fade-up (set --i on each part) and the active dot fills over the slide's 6 s. The carousel
+ * advances when that fill ends, so with reduced motion (no animation) it does not auto-advance.
+ */
+@keyframes auth-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes auth-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@keyframes auth-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes auth-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes auth-pulse {
+  70%,
+  100% {
+    box-shadow: 0 0 0 8px transparent;
+  }
+}
+@keyframes auth-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+.auth-progress,
+.auth-grow {
+  transform-origin: left;
+}
+.auth-draw {
+  stroke-dasharray: 1;
+}
+.auth-shimmer {
+  background: linear-gradient(
+    90deg,
+    var(--surface-2) 25%,
+    color-mix(in srgb, var(--fg) 10%, var(--surface-2)) 50%,
+    var(--surface-2) 75%
+  );
+  background-size: 200% 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .auth-screen {
+    animation: auth-fade 250ms ease-out both;
+  }
+  .auth-enter {
+    animation: auth-fade-up 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(var(--i, 0) * 120ms);
+  }
+  .auth-progress {
+    animation: auth-fill 6s linear both;
+  }
+  [data-paused] .auth-progress {
+    animation-play-state: paused;
+  }
+  .auth-grow {
+    animation: auth-fill 1s cubic-bezier(0.2, 0.7, 0.2, 1) 0.5s both;
+  }
+  .auth-draw {
+    animation: auth-draw 1.6s ease-out 0.3s both;
+  }
+  .auth-pulse {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--up) 60%, transparent);
+    animation: auth-pulse 1.8s ease-out infinite;
+  }
+  .auth-shimmer {
+    animation: auth-shimmer 1.8s linear infinite;
+  }
+}
