@@ -62,8 +62,8 @@ export function PlatformKillSwitch() {
           {view.data ? <Badge tone={on ? 'down' : 'neutral'}>{on ? 'On' : 'Off'}</Badge> : null}
         </CardTitle>
         <CardDescription>
-          Stops new entries for every trader at once and cancels their waiting entries. Exits
-          always work, and open positions keep their stops.
+          Stops new entries for every trader at once and cancels their waiting entries. Exits always
+          work, and open positions keep their stops.
         </CardDescription>
       </CardHeader>
       <CardContent className="grid gap-3 text-sm">

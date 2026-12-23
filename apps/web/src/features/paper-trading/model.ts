@@ -453,7 +453,7 @@ export function newClientKey(): string {
 /** Same rule as order-service's Instruments.normalize: EXCHANGE:SYMBOL, upper case. */
 const INSTRUMENT = /^[A-Z]{2,6}:[A-Z0-9&_.-]{1,40}$/;
 
-export function normaliseInstrument(text: string): string {
+function normaliseInstrument(text: string): string {
   return text.trim().toUpperCase();
 }
 
@@ -538,9 +538,9 @@ export const VALIDITY_LABEL: Record<Validity, string> = {
   TTL: 'Minutes (TTL)',
 };
 
-export const MAX_TTL_MINUTES = 375;
-export const MIN_ICEBERG_LEGS = 2;
-export const MAX_ICEBERG_LEGS = 50;
+const MAX_TTL_MINUTES = 375;
+const MIN_ICEBERG_LEGS = 2;
+const MAX_ICEBERG_LEGS = 50;
 
 function whole(text: string): number | null {
   const t = text.trim();
@@ -641,7 +641,7 @@ export function rewardToRisk(
   return reward / risk;
 }
 
-export const LAYERS: { layer: Layer; label: string }[] = [
+const LAYERS: { layer: Layer; label: string }[] = [
   { layer: 'SAFETY', label: 'Safety' },
   { layer: 'INSTRUMENT', label: 'Instrument' },
   { layer: 'CAPITAL', label: 'Capital' },
@@ -765,7 +765,6 @@ export const PAPER = 'PAPER';
 
 /** Errors order-service gives for a live broker, by code. */
 export const BROKER_LOGIN_REQUIRED = 'BROKER_LOGIN_REQUIRED';
-export const BROKER_DATA_UNAVAILABLE = 'BROKER_DATA_UNAVAILABLE';
 /** The admin has not set every trading rule for the trader's role yet: nothing can be judged. */
 export const RULES_NOT_SET = 'RULES_NOT_SET';
 

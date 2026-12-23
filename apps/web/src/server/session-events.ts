@@ -9,7 +9,7 @@ import { redis } from './redis';
  * to the open browser streams of each user. One Redis subscription per server process, however
  * many users are connected.
  */
-export const SESSION_EVENTS_CHANNEL = 'algotrade:session:events';
+const SESSION_EVENTS_CHANNEL = 'algotrade:session:events';
 
 export type SessionEventType =
   'SESSION_LIVE' | 'SESSION_EXPIRING' | 'SESSION_EXPIRED' | 'SESSION_ENDED';

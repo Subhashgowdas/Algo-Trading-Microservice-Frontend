@@ -22,7 +22,7 @@ export async function clientInfo(): Promise<ClientInfo> {
  * in production). Locally there is no proxy: the address is unknown and auth-service sees this
  * server's address instead.
  */
-export function clientIp(h: Pick<Headers, 'get'>): string | undefined {
+function clientIp(h: Pick<Headers, 'get'>): string | undefined {
   const forwarded = h.get('x-forwarded-for')?.split(',')[0]?.trim();
   if (forwarded && /^[0-9a-fA-F:.]{2,45}$/.test(forwarded)) return forwarded;
   const real = h.get('x-real-ip')?.trim();

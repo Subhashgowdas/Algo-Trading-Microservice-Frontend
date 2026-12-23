@@ -96,7 +96,7 @@ export const KEYS = {
 };
 
 /** A live broker answered that today's login is missing. */
-export function needsLogin(error: unknown): boolean {
+function needsLogin(error: unknown): boolean {
   return error instanceof ApiError && error.code === BROKER_LOGIN_REQUIRED;
 }
 
@@ -979,7 +979,7 @@ function shownGtt(plan: PlanView): GttView | null {
 }
 
 /** One line under a plan row: what its GTT holds at the broker, and how it stands. */
-export function GttLine({ gtt }: { gtt: GttView }) {
+function GttLine({ gtt }: { gtt: GttView }) {
   const note = gttNote(gtt);
   return (
     <p className="flex flex-wrap items-center gap-2 border-t border-border px-3 py-1.5 text-xs">

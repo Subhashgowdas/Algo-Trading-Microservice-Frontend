@@ -5,7 +5,7 @@ import { cn } from '@algotrade/ui/cn';
 import { useId, useRef, useState } from 'react';
 
 /**
- * A 6-digit code: one real input laid over six boxes (AUTH_SPEC §10). Typing, pasting and the
+ * A 6-digit code: one real input laid over six boxes. Typing, pasting and the
  * phone's one-time-code autofill all go into the real input, so they work everywhere; the boxes
  * only show it. `onComplete` runs when the last digit arrives (the form submits itself).
  */

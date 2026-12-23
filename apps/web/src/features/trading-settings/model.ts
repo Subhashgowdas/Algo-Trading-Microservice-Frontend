@@ -63,9 +63,9 @@ export interface RoleOption {
 }
 
 /** The permission that lets a role's users set their own trading rules. */
-export const SETTINGS_OWN = 'settings:own';
+const SETTINGS_OWN = 'settings:own';
 /** The permission that lets a role set the trading rules of every role (the admin). */
-export const SETTINGS_DEFAULTS = 'settings:defaults';
+const SETTINGS_DEFAULTS = 'settings:defaults';
 
 export interface SettingView {
   definition: Definition;
@@ -78,7 +78,7 @@ export interface BrokerOption {
 }
 
 export const ALL = '*';
-export const DAILY_LOSS_SCOPE = 'risk.dailyLoss.scope';
+const DAILY_LOSS_SCOPE = 'risk.dailyLoss.scope';
 export const DAILY_LOSS = 'risk.dailyLoss.percent';
 
 export const CATEGORIES: { id: Category; title: string; description: string }[] = [

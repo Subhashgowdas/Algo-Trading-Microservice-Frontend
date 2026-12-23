@@ -16,7 +16,7 @@ export const viewport: Viewport = {
 };
 
 /**
- * Sign-in, sign-up and password reset (AUTH_SPEC.md): the brand panel on the left from 1024 px,
+ * Sign-in, sign-up and password reset: the brand panel on the left from 1024 px,
  * the form centred in the rest. Same look as the home page (light or dark with the system).
  */
 export default function AuthLayout({ children }: { children: ReactNode }) {

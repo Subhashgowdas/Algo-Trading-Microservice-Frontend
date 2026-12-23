@@ -7,7 +7,7 @@ import type { WebSession } from './store';
  * trusted channel and the backend verifies it on every call, so reading it here is only for
  * showing or hiding screens: never a security decision on its own.
  */
-export function scopesOf(session: Pick<WebSession, 'accessToken'>): Set<string> {
+function scopesOf(session: Pick<WebSession, 'accessToken'>): Set<string> {
   try {
     const payload = session.accessToken.split('.')[1];
     if (!payload) return new Set();

@@ -12,7 +12,7 @@ import { bff } from '@/lib/bff';
  * callback page completes the session and tells every tab of this app over a BroadcastChannel.
  * Without a popup (blocked, or a phone) the whole page goes to the broker and comes back.
  */
-export const BROKER_CHANNEL = 'algotrade-broker';
+const BROKER_CHANNEL = 'algotrade-broker';
 /** Set in the popup's sessionStorage; it survives the trip through the broker's pages. */
 export const POPUP_FLAG = 'algotrade:broker-popup';
 

@@ -49,7 +49,7 @@ export interface Watchlists {
 export const PRICE_POLL_MS = 2_000;
 
 /** Indices a watchlist may hold, as order-service's MarketNames lists them. Not traded. */
-export const INDICES: { instrument: string; label: string }[] = [
+const INDICES: { instrument: string; label: string }[] = [
   { instrument: 'NSE:NIFTY 50', label: 'NIFTY 50' },
   { instrument: 'NSE:NIFTY BANK', label: 'NIFTY BANK' },
   { instrument: 'BSE:SENSEX', label: 'SENSEX' },
@@ -86,7 +86,7 @@ export function matchIndices(query: string): InstrumentView[] {
 
 /** "INFY" and "NSE" from "NSE:INFY"; an index by its short label. */
 /** The most recent finished GTTs shown under "Recent". */
-export const RECENT_GTTS = 20;
+const RECENT_GTTS = 20;
 
 /** Live GTTs (at the broker, or possibly so) first; then the last that fired, ended or were deleted. Newest first. */
 export function splitGtts(gtts: GttView[]): { active: GttView[]; recent: GttView[] } {

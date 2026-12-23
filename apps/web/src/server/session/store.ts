@@ -54,7 +54,7 @@ const userIndexKey = (userId: number) => USER_INDEX_PREFIX + userId;
  * Seconds this session may still live: the idle timeout, capped by its absolute lifetime and by
  * the daily cutoff (the first one after sign-in).
  */
-export function ttlSeconds(session: Pick<WebSession, 'createdAt'>, now: number): number {
+function ttlSeconds(session: Pick<WebSession, 'createdAt'>, now: number): number {
   const env = serverEnv();
   let endsAt = session.createdAt + env.maxAgeSeconds * 1000;
   if (env.dailyCutoff) endsAt = Math.min(endsAt, nextCutoff(session.createdAt, env.dailyCutoff));

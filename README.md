@@ -10,7 +10,6 @@ services in `../Algo-Trading-Microservice-Backend`.
 | `packages/domain`     | Validation schemas, API problem type, money helpers; no React, no Next                |
 | `packages/api-client` | Types generated from the services' OpenAPI specs, typed clients (server only)         |
 | `packages/config`     | Shared TypeScript and ESLint settings                                                 |
-| `auth-frontend`       | The old Vite app; kept until the new app does everything it did                       |
 
 ## How sign-in works
 

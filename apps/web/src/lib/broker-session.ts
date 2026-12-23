@@ -7,12 +7,12 @@ import type { BrokerAccountView, SessionState } from '@algotrade/api-client';
  */
 
 /** Warn this many minutes before a session ends (only while the market is open). */
-export const WARNING_MINUTES = [10, 5] as const;
+const WARNING_MINUTES = [10, 5] as const;
 /** Matches the server's clock-skew margin: this close to the end counts as ended. */
 const SKEW_MS = 30_000;
 const EXPIRING_MS = WARNING_MINUTES[0] * 60_000;
 
-export function expiresAtMs(account: BrokerAccountView): number | null {
+function expiresAtMs(account: BrokerAccountView): number | null {
   if (!account.sessionExpiresAt) return null;
   const ms = Date.parse(account.sessionExpiresAt);
   return Number.isNaN(ms) ? null : ms;

@@ -7,7 +7,7 @@ import type { ComponentProps, ReactNode } from 'react';
 import { OfflineAlert } from './offline-alert';
 
 /**
- * Building blocks of the sign-in screens (AUTH_SPEC.md): one column of at most 440 px, a large
+ * Building blocks of the sign-in screens: one column of at most 440 px, a large
  * heading, 48 px inputs and 50 px pill buttons.
  */
 

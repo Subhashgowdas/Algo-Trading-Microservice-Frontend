@@ -41,7 +41,7 @@ const TYPE_LABEL: Record<string, string> = {
   PE: 'Put',
 };
 
-export function typeLabel(type: string): string {
+function typeLabel(type: string): string {
   return TYPE_LABEL[type] ?? type;
 }
 

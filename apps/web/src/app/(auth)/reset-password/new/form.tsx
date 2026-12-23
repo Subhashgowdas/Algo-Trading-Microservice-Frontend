@@ -55,7 +55,7 @@ export function NewPasswordForm({ email }: { email: string }) {
 
   const busy = isSubmitting || (isSubmitSuccessful && !formError);
   const mismatch = confirm.length > 0 && confirm !== password;
-  // The button waits until every rule passes and both fields match (AUTH_SPEC §10).
+  // The button waits until every rule passes and both fields match.
   const ready = !firstUnmetPasswordRule(password) && password === confirm;
 
   return (
