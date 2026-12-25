@@ -90,6 +90,14 @@ export function draftsOf(basket: Pick<BasketView, 'items'>): Draft[] {
   return basket.items.map((i) => ({ id: i.id, request: i.request }));
 }
 
+/**
+ * Changes when what is saved changes, so the editor starts again from it. Not `updatedAt`: placing
+ * moves that too, and the editor would lose what each item answered.
+ */
+export function savedKey(basket: Pick<BasketView, 'id' | 'name' | 'items'>): string {
+  return JSON.stringify([basket.id, basket.name, draftsOf(basket)]);
+}
+
 /** The ticket's plan as a basket item. */
 export function itemFromPlan(body: PlanBody): ItemBody {
   const { brokerCode: _broker, clientKey: _key, ...item } = body;

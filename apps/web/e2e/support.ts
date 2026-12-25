@@ -1,4 +1,4 @@
-import { type Locator, type Page, expect } from '@playwright/test';
+import { type Locator, type Page, expect, test } from '@playwright/test';
 
 /** An instrument no one else uses, so each test has its own paper price and plans. */
 export function freshInstrument(): string {
@@ -11,8 +11,10 @@ export function freshInstrument(): string {
 
 /** Sets paper prices, as the "Simulated prices" panel does (orders that reach them fill). */
 export async function setPaperPrice(page: Page, instrument: string, price: number): Promise<void> {
+  // Requests made outside the page carry no Origin, which the app requires of every write.
+  const origin = new URL(test.info().project.use.baseURL as string).origin;
   const response = await page.request.put('/api/bff/paper/prices', {
-    headers: { 'x-algotrade-request': '1' },
+    headers: { origin, 'x-algotrade-request': '1' },
     data: { prices: [{ instrument, price }] },
   });
   expect(response.ok(), await response.text()).toBe(true);
@@ -47,7 +49,7 @@ export interface TicketInput {
 
 /** Fills the plan ticket on screen (the one in the side panel, or a basket's). */
 export async function fillTicket(page: Page | Locator, t: TicketInput): Promise<void> {
-  // Escape would close the ticket panel: the search list is closed by clicking the title instead.
+  // Escape would close the ticket panel: the search list is closed by clicking into another field.
   await page.getByRole('radiogroup', { name: 'Side' }).getByRole('radio', { name: t.side }).click();
   await page
     .getByRole('radiogroup', { name: 'Entry' })
@@ -58,10 +60,12 @@ export async function fillTicket(page: Page | Locator, t: TicketInput): Promise<
   await page.getByLabel('Target').fill(t.target);
   if (t.quantity) await page.getByLabel('Quantity').fill(t.quantity);
   await page.getByPlaceholder(/^Search:/).fill(t.instrument);
-  await page
-    .getByText(/^(Plan a trade|Add a plan to the basket)/)
-    .first()
-    .click();
+  await page.getByLabel('Stop loss').click();
+}
+
+/** The Plans list opens on what is open; a closed or cancelled plan is under Today. */
+export async function showToday(page: Page): Promise<void> {
+  await page.getByRole('tab', { name: 'Today', exact: true }).click();
 }
 
 /** The plan's row in the Plans list. */

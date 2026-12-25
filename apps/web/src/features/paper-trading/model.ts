@@ -21,7 +21,7 @@ export type Product = 'CNC' | 'MIS' | 'NRML' | 'MTF';
  * How an order is placed at the broker. A plan's entry is REGULAR, AMO, ICEBERG or GTT (Zerodha:
  * it waits at the broker, up to a year, until the price reaches the entry).
  */
-export type Variety = 'REGULAR' | 'AMO' | 'CO' | 'ICEBERG' | 'AUCTION' | 'GTT';
+export type Variety = 'REGULAR' | 'AMO' | 'ICEBERG' | 'GTT';
 export type Validity = 'DAY' | 'IOC' | 'TTL';
 
 export interface Check {
@@ -526,9 +526,7 @@ export const PRODUCT_LABEL: Record<Product, string> = {
 export const VARIETY_LABEL: Record<Variety, string> = {
   REGULAR: 'Regular',
   AMO: 'After market (AMO)',
-  CO: 'Cover (CO)',
   ICEBERG: 'Iceberg',
-  AUCTION: 'Auction',
   GTT: 'GTT (good till triggered)',
 };
 

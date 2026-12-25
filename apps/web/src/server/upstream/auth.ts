@@ -220,11 +220,18 @@ function codeSentFrom(
 
 // ---------------------------------------------------------------- sign-up
 
+const ROLES_CACHE_MS = 5 * 60_000;
+let rolesCache: { roles: SignupRole[]; until: number } | null = null;
+
 /** Roles a new user may choose (never an admin role). Empty when auth-service cannot be reached. */
 export async function signupRoles(): Promise<SignupRole[]> {
+  // The list rarely changes: kept for 5 minutes, so opening sign-up does not wait on auth-service.
+  if (rolesCache && rolesCache.until > Date.now()) return rolesCache.roles;
   try {
     const { data, response } = await auth().GET('/api/auth/register/roles');
-    return response.ok && Array.isArray(data) ? (data as SignupRole[]) : [];
+    const roles = response.ok && Array.isArray(data) ? (data as SignupRole[]) : [];
+    if (roles.length > 0) rolesCache = { roles, until: Date.now() + ROLES_CACHE_MS };
+    return roles;
   } catch (error) {
     console.warn('Could not load sign-up roles; the default role will be used', error);
     return [];

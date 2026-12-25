@@ -14,7 +14,7 @@ test('a basket is built, checked, placed in order and its positions exited', asy
   const name = `E2E ${Date.now()}`;
   await page.getByLabel('New basket name').fill(name);
   await page.getByRole('button', { name: 'Create the basket' }).click();
-  await expect(page.getByLabel('Basket name')).toHaveValue(name);
+  await expect(page.getByLabel('Basket name', { exact: true })).toHaveValue(name);
 
   await page.getByRole('button', { name: 'Add a plan' }).click();
   const ticket = page.locator('form').filter({ hasText: 'Stop loss' }).last();
@@ -51,12 +51,12 @@ test('a basket is built, checked, placed in order and its positions exited', asy
   await page.getByRole('button', { name: 'Place all' }).click();
   await page.getByRole('button', { name: 'Place 2' }).click();
   await expect(page.getByText('All 2 placed.').first()).toBeVisible();
+  // Each item keeps its own answer beside the plan it became.
+  await expect(items.filter({ hasText: /Plan \d+: Open/ })).toHaveCount(2);
   await expect(items.filter({ hasText: 'Placed' })).toHaveCount(2);
 
-  // Pressing Place all again skips the plans that are still open: nothing is doubled.
-  await page.getByRole('button', { name: 'Place all' }).click();
-  await expect(page.getByText(/2 still waiting or open are skipped/)).toBeVisible();
-  await page.getByRole('button', { name: 'Not now' }).click();
+  // Both plans are open, so there is nothing left to place: nothing is doubled.
+  await expect(page.getByRole('button', { name: 'Place all' })).toBeDisabled();
 
   // Close both positions from Positions.
   await goTo(page, 'Positions');
@@ -66,8 +66,11 @@ test('a basket is built, checked, placed in order and its positions exited', asy
     await expect(row).toHaveCount(0);
   }
 
+  // The list opens on its first basket: pick this one before deleting it.
   await goTo(page, 'Baskets');
+  await page.getByRole('button', { name }).click();
+  await expect(page.getByLabel('Basket name', { exact: true })).toHaveValue(name);
   await page.getByRole('button', { name: 'Delete the basket' }).click();
   await page.getByRole('button', { name: 'Delete', exact: true }).click();
-  await expect(page.getByRole('button', { name: name })).toHaveCount(0);
+  await expect(page.getByRole('button', { name })).toHaveCount(0);
 });

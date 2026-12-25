@@ -10,11 +10,6 @@ export interface BrokerMetadataDocument {
   baseUrl: string;
   authUrl: string;
   status: BrokerStatus;
-  endpoints: unknown;
-  capabilities: unknown;
-  dictionary: unknown;
-  fieldRules: unknown;
-  rateLimits: unknown;
   credentialFields: unknown;
 }
 
@@ -55,14 +50,7 @@ export interface HistoryEntry {
 }
 
 /** The JSON parts, edited as text. */
-export const JSON_SECTIONS = [
-  'credentialFields',
-  'endpoints',
-  'capabilities',
-  'dictionary',
-  'fieldRules',
-  'rateLimits',
-] as const;
+export const JSON_SECTIONS = ['credentialFields'] as const;
 export type JsonSection = (typeof JSON_SECTIONS)[number];
 
 export interface Draft {
@@ -98,11 +86,6 @@ export function newBrokerDraft(code: string): Draft {
       baseUrl: 'https://',
       authUrl: 'https://',
       status: 'INACTIVE',
-      endpoints: {},
-      capabilities: {},
-      dictionary: {},
-      fieldRules: {},
-      rateLimits: {},
       credentialFields: [
         { name: 'apiKey', label: 'API key', secret: false, required: true, maxLength: 64 },
         { name: 'apiSecret', label: 'API secret', secret: true, required: true, maxLength: 128 },
@@ -137,11 +120,6 @@ export function toDocument(
       baseUrl: draft.baseUrl,
       authUrl: draft.authUrl,
       status: draft.status,
-      endpoints: parsed.endpoints,
-      capabilities: parsed.capabilities,
-      dictionary: parsed.dictionary,
-      fieldRules: parsed.fieldRules,
-      rateLimits: parsed.rateLimits,
       credentialFields: parsed.credentialFields,
     },
   };
@@ -154,7 +132,7 @@ export function sectionsOf(draft: Draft): Record<string, string> {
     baseUrl: draft.baseUrl,
     authUrl: draft.authUrl,
     status: draft.status,
-    ...draft.json,
+    ...Object.fromEntries(JSON_SECTIONS.map((s) => [s, draft.json[s]])), // an old draft may hold sections that are gone
   };
 }
 

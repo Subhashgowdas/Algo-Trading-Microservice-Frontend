@@ -12,6 +12,7 @@ import {
   moveDraft,
   outcomeTone,
   placeSummary,
+  savedKey,
 } from './model';
 
 const infy: ItemBody = {
@@ -56,6 +57,17 @@ const saved = {
 };
 
 describe('baskets', () => {
+  it('starts the editor again when the saved basket changes, not when it is placed', () => {
+    const basket = { id: 7, ...saved };
+    const placed = {
+      ...basket,
+      items: basket.items.map((i) => ({ ...i, planId: 41, planStatus: 'OPEN' as const })),
+    };
+    expect(savedKey(placed)).toBe(savedKey(basket));
+    expect(savedKey({ ...basket, name: 'Hedge 2' })).not.toBe(savedKey(basket));
+    expect(savedKey({ ...basket, items: basket.items.slice(1) })).not.toBe(savedKey(basket));
+  });
+
   it('takes a ticket’s plan without its broker or key', () => {
     expect(itemFromPlan({ ...infy, brokerCode: 'ZERODHA', clientKey: 't-1' })).toEqual(infy);
   });

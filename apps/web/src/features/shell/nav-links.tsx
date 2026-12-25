@@ -4,6 +4,7 @@ import { cn } from '@algotrade/ui/cn';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
+import { LinkPending } from './link-pending';
 import { isActive, NAV_ITEMS } from './nav-items';
 
 /** The sidebar navigation (desktop). */
@@ -49,6 +50,7 @@ export function NavLinks() {
             )}
           >
             {content}
+            <LinkPending className="ml-auto" />
           </Link>
         );
       })}

@@ -26,7 +26,15 @@ setup('sign in', async ({ page }) => {
   await expect(page).toHaveURL(/\/login\/2fa/);
   // The code fills the six boxes and submits itself.
   await page.getByLabel('Authentication code').fill(totp(secret));
-  await expect(page).toHaveURL(/\/app\/trading/);
+  await expect(page).toHaveURL(/\/app\/trading/, { timeout: 30_000 }); // a dev server compiles the page first
+
+  // Without a broker logged in today the app asks once a day, on top of whatever is open: answered
+  // here, and remembered in the saved state, so it does not cover a test.
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: 'Later' })
+    .click({ timeout: 10_000 })
+    .catch(() => undefined);
   await page.context().storageState({ path: STATE });
 });
 

@@ -16,9 +16,9 @@ describe('metadata drafts', () => {
 
   it('names the sections whose JSON does not parse', () => {
     const draft = newBrokerDraft('FYERS');
-    draft.json.endpoints = '{ "orders": ';
+    draft.json.credentialFields = '[{ "name": ';
     const result = toDocument(draft);
     expect(result.ok).toBe(false);
-    if (!result.ok) expect(result.problems.map((p) => p.path)).toEqual(['endpoints']);
+    if (!result.ok) expect(result.problems.map((p) => p.path)).toEqual(['credentialFields']);
   });
 });

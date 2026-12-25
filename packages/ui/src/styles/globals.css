@@ -70,6 +70,21 @@
 
   --animate-flash-up: flash-up 600ms ease-out;
   --animate-flash-down: flash-down 600ms ease-out;
+  /* Skeleton: hidden for 150 ms, fades in, then pulses (see Skeleton). */
+  --animate-skeleton:
+    skeleton-in 200ms ease-out 150ms both,
+    skeleton-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) 350ms infinite;
+}
+
+@keyframes skeleton-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes skeleton-pulse {
+  50% {
+    opacity: 0.5;
+  }
 }
 
 @keyframes flash-up {
@@ -85,6 +100,8 @@
 
 @layer base {
   html {
+    /* Room for the scrollbar always: pages do not jump sideways when they grow past the window. */
+    scrollbar-gutter: stable;
     background: var(--bg);
     color: var(--fg);
     -webkit-font-smoothing: antialiased;

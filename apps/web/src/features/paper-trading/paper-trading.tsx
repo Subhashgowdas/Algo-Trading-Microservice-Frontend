@@ -216,6 +216,8 @@ export function PlanTicket({
       }),
     enabled: canTrade && ready && checkedKey !== null,
     staleTime: 2_000,
+    // The last result stays on screen (dimmed) while the next check runs: no flash, no jump.
+    placeholderData: (previous) => previous,
     retry: false,
   });
 
@@ -270,7 +272,10 @@ export function PlanTicket({
         )
       : [];
   const live = broker !== PAPER;
-  const decision = settled && bodyKey !== null ? preview.data : undefined;
+  // On screen: the latest result, possibly for what was typed a moment ago (shown dimmed).
+  const shown = bodyKey !== null ? preview.data : undefined;
+  // Acted on: only a result for exactly what is typed now.
+  const decision = settled && !preview.isPlaceholderData ? shown : undefined;
   const ratio = body
     ? rewardToRisk(
         body.side,
@@ -419,7 +424,7 @@ export function PlanTicket({
                 ? null
                 : `Log in to ${brokerName(broker)} to see the checks on its live price and your funds.`
             }
-            decision={decision}
+            decision={shown}
             loading={body !== null && (!settled || preview.isFetching)}
             error={settled && preview.isError ? errorMessage(preview.error) : null}
             ratio={ratio}

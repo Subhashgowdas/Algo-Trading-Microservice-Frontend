@@ -40,6 +40,7 @@ import {
   moveDraft,
   outcomeTone,
   placeSummary,
+  savedKey,
   takenCount,
 } from './model';
 
@@ -69,6 +70,8 @@ export function Baskets({
   });
   const mine = (baskets.data ?? []).filter((b) => b.brokerCode === broker);
   const current = mine.find((b) => b.id === selected) ?? mine[0] ?? null;
+  // A basket created during the first load would be missing from it: the refresh joins that load.
+  const listed = !baskets.isPending;
   const create = useMutation({
     mutationFn: (basketName: string) =>
       bff<BasketView>('trading/baskets', {
@@ -84,7 +87,7 @@ export function Baskets({
   });
   const onCreate = (event: FormEvent) => {
     event.preventDefault();
-    if (name.trim()) create.mutate(name.trim());
+    if (name.trim() && listed) create.mutate(name.trim());
   };
   return (
     <div className="grid gap-5 lg:grid-cols-[16rem_minmax(0,1fr)]">
@@ -135,7 +138,7 @@ export function Baskets({
                 size="sm"
                 variant="secondary"
                 aria-label="Create the basket"
-                disabled={!name.trim()}
+                disabled={!name.trim() || !listed}
                 loading={create.isPending}
               >
                 <Plus aria-hidden />
@@ -146,7 +149,7 @@ export function Baskets({
       </Card>
       {current ? (
         <BasketEditor
-          key={`${current.id}-${current.updatedAt}`}
+          key={savedKey(current)}
           basket={current}
           canTrade={canTrade}
           ready={ready}
@@ -224,6 +227,7 @@ function BasketEditor({
     onSuccess: async (view) => {
       setRunKey(newClientKey());
       setConfirm(null);
+      setChecked(null);
       setPlaced(view);
       if (view.complete) toast.success(`${basket.name}: ${placeSummary(view)}`);
       else toast.error(`${basket.name}: ${placeSummary(view)}`);

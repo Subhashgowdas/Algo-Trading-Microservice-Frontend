@@ -1,6 +1,14 @@
 import { type Page, expect, test } from '@playwright/test';
 
-import { fillTicket, freshInstrument, goTo, openTrading, planRow, setPaperPrice } from './support';
+import {
+  fillTicket,
+  freshInstrument,
+  goTo,
+  openTrading,
+  planRow,
+  setPaperPrice,
+  showToday,
+} from './support';
 
 /** Place, modify, cancel and exit on the paper account, through the real order-service. */
 
@@ -50,6 +58,8 @@ test('a market plan fills, its stop is tightened, and it is exited', async ({ pa
   await expect(row).toContainText('SL 985');
 
   await row.getByRole('button', { name: 'Exit at market' }).click();
+  await expect(row).toHaveCount(0);
+  await showToday(page);
   await expect(row.getByText(/^Closed/)).toBeVisible();
 });
 
@@ -82,6 +92,8 @@ test('a limit plan waits, its entry is lowered, and it is cancelled', async ({ p
   await expect(row).toContainText('≤ 994');
 
   await row.getByRole('button', { name: 'Cancel', exact: true }).click();
+  await expect(row).toHaveCount(0);
+  await showToday(page);
   await expect(row.getByText('Cancelled', { exact: true })).toBeVisible();
 
   await goTo(page, 'Orders');
