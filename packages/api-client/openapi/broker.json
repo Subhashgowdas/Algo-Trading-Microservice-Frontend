@@ -12,6 +12,10 @@
           "displayName": {
             "type": "string"
           },
+          "lastConnectedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
           "maskedFields": {
             "additionalProperties": {
               "type": "string"
@@ -20,6 +24,15 @@
           },
           "sessionExpiresAt": {
             "format": "date-time",
+            "type": "string"
+          },
+          "sessionState": {
+            "enum": [
+              "NOT_CONNECTED",
+              "EXPIRED",
+              "EXPIRING_SOON",
+              "LIVE"
+            ],
             "type": "string"
           },
           "updatedAt": {

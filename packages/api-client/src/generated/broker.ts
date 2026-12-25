@@ -380,11 +380,15 @@ export interface components {
             brokerCode?: string;
             connected?: boolean;
             displayName?: string;
+            /** Format: date-time */
+            lastConnectedAt?: string;
             maskedFields?: {
                 [key: string]: string;
             };
             /** Format: date-time */
             sessionExpiresAt?: string;
+            /** @enum {string} */
+            sessionState?: "NOT_CONNECTED" | "EXPIRED" | "EXPIRING_SOON" | "LIVE";
             /** Format: date-time */
             updatedAt?: string;
         };

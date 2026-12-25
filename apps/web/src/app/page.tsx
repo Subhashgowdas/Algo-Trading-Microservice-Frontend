@@ -1,358 +1,139 @@
 import { Button } from '@algotrade/ui/button';
-import {
-  ArrowRight,
-  BellRing,
-  ChevronDown,
-  FileClock,
-  KeyRound,
-  Landmark,
-  LineChart,
-  Lock,
-  type LucideIcon,
-  ShieldCheck,
-  Workflow,
-} from 'lucide-react';
-import type { Metadata } from 'next';
+import { cn } from '@algotrade/ui/cn';
+import { ArrowRight } from 'lucide-react';
+import type { Metadata, Viewport } from 'next';
 import Link from 'next/link';
 
-import { ProductPreview } from '@/features/marketing/product-preview';
+import { brandFonts } from '@/features/brand/fonts';
+import { HeroPreview } from '@/features/marketing/hero-preview';
+import {
+  AboutSection,
+  Announcement,
+  BrokerStrip,
+  ComplianceSection,
+  FaqSection,
+  LifecycleSection,
+  RiskSection,
+  RoadmapSection,
+  SecuritySection,
+  SolutionsSection,
+  StartSection,
+  WhySection,
+} from '@/features/marketing/home-sections';
+import { availabilitySummary, listSentence } from '@/features/marketing/modules';
+import { PlatformGrid } from '@/features/marketing/platform-grid';
 import { SiteFooter } from '@/features/marketing/site-footer';
 import { SiteHeader } from '@/features/marketing/site-header';
+import { Band, SectionHeading } from '@/features/marketing/ui';
 import { getSession } from '@/server/session/current';
 
 export const metadata: Metadata = {
-  title: { absolute: 'AlgoTrade · Rule-based trading through your own broker' },
+  title: { absolute: 'AlgoTrade · Trade like a desk, not like a hunch' },
   description:
-    'Automate your trading rules on NSE and BSE with risk limits, while funds and orders stay in your own broker account.',
+    'A plan, risk control and execution in one trading platform for NSE and BSE, through your own broker account. Start free in paper mode.',
 };
 
-interface Feature {
-  icon: LucideIcon;
-  title: string;
-  body: string;
-  soon?: boolean;
-}
+export const viewport: Viewport = {
+  colorScheme: 'light dark',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#fbfbfd' },
+    { media: '(prefers-color-scheme: dark)', color: '#07090e' },
+  ],
+};
 
-const FEATURES: Feature[] = [
-  {
-    icon: Landmark,
-    title: 'Your broker, your account',
-    body: 'Connect Zerodha with your own API app. Orders are placed in your account; AlgoTrade never holds funds or securities.',
-  },
-  {
-    icon: KeyRound,
-    title: 'Encrypted credentials',
-    body: 'API secrets are encrypted with AES-256 before they are stored and are never shown again, not even to you.',
-  },
-  {
-    icon: Workflow,
-    title: 'Strategy builder',
-    body: 'Describe entries, exits and position sizing as rules, then run them on live prices without writing code.',
-    soon: true,
-  },
-  {
-    icon: ShieldCheck,
-    title: 'Risk guardrails',
-    body: 'Daily loss limits, position caps and a kill switch that stop a strategy before it can hurt the account.',
-    soon: true,
-  },
-  {
-    icon: LineChart,
-    title: 'Live market data',
-    body: 'Streaming prices and charts in a terminal built for long sessions: dense, fast and easy on the eyes.',
-    soon: true,
-  },
-  {
-    icon: FileClock,
-    title: 'Full audit trail',
-    body: 'Every signal, order and change is recorded with a timestamp, so you can see exactly what ran and why.',
-    soon: true,
-  },
-];
-
-const STEPS = [
-  {
-    title: 'Connect your broker',
-    body: 'Create an API app at your broker, paste the key and secret, and log in once each trading day.',
-  },
-  {
-    title: 'Define your rules',
-    body: 'Pick instruments, entry and exit conditions, and how much capital each strategy may use.',
-  },
-  {
-    title: 'Run with guardrails',
-    body: 'Strategies trade within the limits you set. Pause, stop or flatten from one screen.',
-  },
-];
-
-const SECURITY = [
-  'Tokens stay on our servers; your browser only holds a secure, HttpOnly session cookie.',
-  'Broker secrets are encrypted with AES-256-GCM and bound to your account.',
-  'Every broker login is checked with a one-time state value, so nobody can hijack it.',
-  'See every signed-in browser and end any session from Settings.',
-];
-
-const BROKERS = [
-  { name: 'Zerodha', available: true },
-  { name: 'Fyers', available: false },
-  { name: 'Upstox', available: false },
-  { name: 'Angel One', available: false },
-  { name: 'Dhan', available: false },
-  { name: 'Groww', available: false },
-];
-
-const FAQ = [
-  {
-    q: 'Do I need to move my money to AlgoTrade?',
-    a: 'No. Your funds and holdings stay with your broker. AlgoTrade connects through your broker’s official API and places orders in your account.',
-  },
-  {
-    q: 'Which brokers are supported?',
-    a: 'Zerodha (Kite Connect) today. Fyers, Upstox, Angel One, Dhan and Groww are next.',
-  },
-  {
-    q: 'Why do I log in to my broker every day?',
-    a: 'Indian brokers end API sessions every morning by design. One click from AlgoTrade opens your broker’s login and reconnects for the day.',
-  },
-  {
-    q: 'Is automated trading allowed for retail traders?',
-    a: 'Yes, through registered broker APIs. SEBI’s retail algo framework applies to all brokers from 1 April 2026, and your broker applies its controls to every order.',
-  },
-  {
-    q: 'What does AlgoTrade store about me?',
-    a: 'Your email, a password hash, encrypted broker credentials and the sessions you are signed in with. Never your broker password.',
-  },
-];
+const pillButton = 'h-12 rounded-full px-[22px] text-[15.5px] font-semibold';
 
 export default async function HomePage() {
   const signedIn = (await getSession()) !== null;
+  const { soon } = availabilitySummary();
+  const comingSoon = soon.slice(0, 3);
+
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className={cn('marketing flex min-h-dvh flex-col overflow-x-clip', brandFonts)}>
+      <Announcement />
       <SiteHeader signedIn={signedIn} />
       <main className="flex-1">
-        {/* Hero */}
-        <section className="relative overflow-hidden">
+        <header className="relative overflow-hidden px-[max(5vw,16px)] pt-[clamp(56px,8vw,104px)] text-center">
           <div
             aria-hidden
-            className="absolute inset-0 -z-10 bg-[linear-gradient(to_right,var(--border)_1px,transparent_1px),linear-gradient(to_bottom,var(--border)_1px,transparent_1px)] [mask-image:radial-gradient(ellipse_at_top,black_20%,transparent_70%)] bg-[size:48px_48px] opacity-40"
+            className="pointer-events-none absolute inset-0 bg-[linear-gradient(var(--border)_1px,transparent_1px),linear-gradient(90deg,var(--border)_1px,transparent_1px)] [mask-image:radial-gradient(ellipse_70%_60%_at_50%_20%,#000_30%,transparent_75%)] bg-[size:56px_56px] opacity-70"
           />
-          <div className="mx-auto grid max-w-6xl items-center gap-14 px-5 pt-16 pb-20 lg:grid-cols-[1.05fr_1fr] lg:pt-24">
-            <div className="grid gap-6">
-              <span className="inline-flex w-fit items-center gap-2 rounded-full border border-border bg-surface/70 px-3 py-1 text-xs text-fg-muted">
-                <span className="size-1.5 rounded-full bg-up" /> Now live for Zerodha · NSE &amp;
-                BSE
-              </span>
-              <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl lg:text-[3.4rem] lg:leading-[1.05]">
-                Trade by rules,{' '}
-                <span className="bg-gradient-to-r from-accent to-up bg-clip-text text-transparent">
-                  not by impulse.
-                </span>
-              </h1>
-              <p className="max-w-xl text-base text-pretty text-fg-muted sm:text-lg">
-                AlgoTrade turns your trading plan into strategies that run on live prices, with risk
-                limits you set, through the broker account you already have.
-              </p>
-              <div className="flex flex-wrap gap-3">
-                <Button asChild size="lg" className="h-11 px-6">
-                  <Link href={signedIn ? '/app' : '/register'}>
-                    {signedIn ? 'Open terminal' : 'Get started free'} <ArrowRight aria-hidden />
-                  </Link>
-                </Button>
-                <Button asChild size="lg" variant="secondary" className="h-11 px-6">
-                  <a href="#how-it-works">See how it works</a>
-                </Button>
-              </div>
-              <ul className="flex flex-wrap gap-x-6 gap-y-2 text-xs text-fg-subtle">
-                <li className="flex items-center gap-1.5">
-                  <Lock className="size-3.5" aria-hidden /> Funds stay with your broker
-                </li>
-                <li className="flex items-center gap-1.5">
-                  <KeyRound className="size-3.5" aria-hidden /> AES-256 encrypted keys
-                </li>
-                <li className="flex items-center gap-1.5">
-                  <BellRing className="size-3.5" aria-hidden /> No tokens in your browser
-                </li>
-              </ul>
+          <div
+            aria-hidden
+            className="pointer-events-none absolute top-[48%] left-1/2 h-[520px] w-[min(1100px,120vw)] -translate-x-1/2 bg-[radial-gradient(ellipse_at_center,color-mix(in_srgb,var(--accent)_38%,transparent),transparent_65%)] blur-[20px]"
+          />
+          <div className="relative z-[1] mx-auto max-w-[1240px]">
+            {comingSoon.length ? (
+              <a
+                href="#roadmap"
+                className="mb-7 inline-flex items-center gap-2.5 rounded-full border border-border bg-surface py-1.5 pr-3.5 pl-1.5 text-sm text-fg-muted no-underline"
+              >
+                <b className="rounded-full bg-accent px-2.5 py-0.5 text-[12.5px] font-semibold whitespace-nowrap text-accent-fg">
+                  Coming soon
+                </b>
+                <span className="first-letter:uppercase">{listSentence(comingSoon)}</span>
+              </a>
+            ) : null}
+            <h1 className="mx-auto max-w-[14ch] text-[clamp(2.75rem,7.4vw,6rem)] leading-[0.98] font-semibold tracking-[-0.05em]">
+              Trade like a desk. <span className="text-accent">Not like a hunch.</span>
+            </h1>
+            <p className="mx-auto mt-6 mb-8 max-w-[58ch] text-[clamp(17px,1.7vw,21px)] leading-[1.55] text-fg-muted">
+              AlgoTrade puts a plan, risk control and execution in one platform, so every trade is
+              sized and checked before it reaches your broker. Research and strategy tools are on
+              the way.
+            </p>
+            <div className="flex flex-wrap justify-center gap-3">
+              <Button asChild className={cn(pillButton, 'bg-accent text-accent-fg')}>
+                <Link href={signedIn ? '/app/trading' : '/signup'}>
+                  {signedIn ? 'Open terminal' : 'Start free in paper mode'}
+                  <ArrowRight aria-hidden />
+                </Link>
+              </Button>
+              <Button asChild variant="secondary" className={cn(pillButton, 'bg-surface')}>
+                <a href="#platform">Explore the platform</a>
+              </Button>
             </div>
-            <ProductPreview />
-          </div>
-        </section>
-
-        {/* Features */}
-        <section id="features" className="scroll-mt-20 border-t border-border">
-          <div className="mx-auto grid max-w-6xl gap-12 px-5 py-20">
-            <SectionHeading
-              eyebrow="Product"
-              title="Everything between your idea and the order"
-              body="Built like a trading desk: your broker executes, AlgoTrade decides when, and you stay in control."
-            />
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {FEATURES.map((f) => (
-                <article
-                  key={f.title}
-                  className="group grid content-start gap-3 rounded-xl border border-border bg-surface/60 p-6 transition-colors hover:border-border-strong hover:bg-surface"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="grid size-10 place-items-center rounded-lg bg-accent/12 text-accent">
-                      <f.icon className="size-5" aria-hidden />
-                    </span>
-                    {f.soon ? (
-                      <span className="rounded-full border border-border px-2 py-0.5 text-[11px] text-fg-subtle">
-                        Coming soon
-                      </span>
-                    ) : (
-                      <span className="rounded-full bg-up/15 px-2 py-0.5 text-[11px] text-up">
-                        Available
-                      </span>
-                    )}
-                  </div>
-                  <h3 className="font-medium">{f.title}</h3>
-                  <p className="text-sm text-fg-muted">{f.body}</p>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* How it works */}
-        <section id="how-it-works" className="scroll-mt-20 border-t border-border bg-surface/30">
-          <div className="mx-auto grid max-w-6xl gap-12 px-5 py-20">
-            <SectionHeading eyebrow="How it works" title="From plan to live in three steps" />
-            <ol className="grid gap-4 md:grid-cols-3">
-              {STEPS.map((step, i) => (
-                <li
-                  key={step.title}
-                  className="relative grid content-start gap-3 rounded-xl border border-border bg-bg p-6"
-                >
-                  <span className="num grid size-9 place-items-center rounded-full border border-accent/40 bg-accent/10 text-sm font-semibold text-accent">
-                    {i + 1}
+            <ul className="mt-6.5 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-fg-subtle">
+              {[
+                'Funds stay with your broker',
+                'Every order risk-checked',
+                'Paper mode before real money',
+              ].map((item) => (
+                <li key={item}>
+                  <span aria-hidden className="mr-1.5 font-bold text-accent">
+                    ✓
                   </span>
-                  <h3 className="font-medium">{step.title}</h3>
-                  <p className="text-sm text-fg-muted">{step.body}</p>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </section>
-
-        {/* Security */}
-        <section id="security" className="scroll-mt-20 border-t border-border">
-          <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 py-20 lg:grid-cols-2">
-            <SectionHeading
-              eyebrow="Security"
-              title="Built so a leak cannot trade your account"
-              body="Trading credentials are the most sensitive thing you own online. The architecture assumes that and keeps them out of reach."
-            />
-            <ul className="grid gap-3">
-              {SECURITY.map((item) => (
-                <li
-                  key={item}
-                  className="flex gap-3 rounded-lg border border-border bg-surface/60 p-4 text-sm"
-                >
-                  <ShieldCheck className="mt-0.5 size-4 shrink-0 text-up" aria-hidden />
-                  <span className="text-fg-muted">{item}</span>
+                  {item}
                 </li>
               ))}
             </ul>
+            <HeroPreview />
           </div>
-        </section>
+        </header>
 
-        {/* Brokers */}
-        <section id="brokers" className="scroll-mt-20 border-t border-border bg-surface/30">
-          <div className="mx-auto grid max-w-6xl gap-10 px-5 py-20">
-            <SectionHeading eyebrow="Brokers" title="Works with the broker you already use" />
-            <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-              {BROKERS.map((b) => (
-                <li
-                  key={b.name}
-                  className="grid justify-items-center gap-2 rounded-xl border border-border bg-bg px-4 py-5 text-center"
-                >
-                  <span className="grid size-10 place-items-center rounded-full bg-surface-2 text-sm font-semibold">
-                    {b.name.charAt(0)}
-                  </span>
-                  <span className="text-sm font-medium">{b.name}</span>
-                  <span
-                    className={b.available ? 'text-[11px] text-up' : 'text-[11px] text-fg-subtle'}
-                  >
-                    {b.available ? 'Available' : 'Coming soon'}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
+        <BrokerStrip />
+        <WhySection />
 
-        {/* FAQ */}
-        <section id="faq" className="scroll-mt-20 border-t border-border">
-          <div className="mx-auto grid max-w-3xl gap-10 px-5 py-20">
-            <SectionHeading eyebrow="FAQ" title="Questions traders ask first" center />
-            <div className="divide-y divide-border rounded-xl border border-border bg-surface/60">
-              {FAQ.map((item) => (
-                <details key={item.q} className="group px-5 py-4">
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium [&::-webkit-details-marker]:hidden">
-                    {item.q}
-                    <ChevronDown
-                      className="size-4 shrink-0 text-fg-subtle transition-transform group-open:rotate-180"
-                      aria-hidden
-                    />
-                  </summary>
-                  <p className="mt-3 text-sm text-fg-muted">{item.a}</p>
-                </details>
-              ))}
-            </div>
-          </div>
-        </section>
+        <Band id="platform" alt>
+          <SectionHeading
+            kicker="The platform"
+            title="Every tool a trading desk uses, in one place."
+            sub="One risk engine across every module. Each card says whether you can use it today."
+          />
+          <PlatformGrid />
+        </Band>
 
-        {/* Call to action */}
-        <section className="border-t border-border">
-          <div className="mx-auto max-w-6xl px-5 py-20">
-            <div className="relative overflow-hidden rounded-2xl border border-border bg-surface px-8 py-14 text-center">
-              <div
-                aria-hidden
-                className="absolute inset-0 -z-0 bg-[radial-gradient(50%_80%_at_50%_0%,color-mix(in_oklch,var(--accent)_18%,transparent),transparent)]"
-              />
-              <div className="relative grid justify-items-center gap-5">
-                <h2 className="text-3xl font-semibold tracking-tight text-balance">
-                  Connect your broker in two minutes
-                </h2>
-                <p className="max-w-lg text-fg-muted">
-                  Create your account, add your Kite API app, and you are ready for the next
-                  session.
-                </p>
-                <Button asChild size="lg" className="h-11 px-6">
-                  <Link href={signedIn ? '/app/settings/brokers' : '/register'}>
-                    {signedIn ? 'Connect a broker' : 'Create free account'}{' '}
-                    <ArrowRight aria-hidden />
-                  </Link>
-                </Button>
-              </div>
-            </div>
-          </div>
-        </section>
+        <LifecycleSection />
+        <RiskSection />
+        <SolutionsSection signedIn={signedIn} />
+        <ComplianceSection />
+        <RoadmapSection />
+        <SecuritySection />
+        <AboutSection />
+        <FaqSection />
+        <StartSection signedIn={signedIn} />
       </main>
       <SiteFooter />
-    </div>
-  );
-}
-
-function SectionHeading({
-  eyebrow,
-  title,
-  body,
-  center = false,
-}: {
-  eyebrow: string;
-  title: string;
-  body?: string;
-  center?: boolean;
-}) {
-  return (
-    <div
-      className={center ? 'grid justify-items-center gap-3 text-center' : 'grid max-w-2xl gap-3'}
-    >
-      <span className="text-xs font-semibold tracking-widest text-accent uppercase">{eyebrow}</span>
-      <h2 className="text-3xl font-semibold tracking-tight text-balance">{title}</h2>
-      {body ? <p className="text-pretty text-fg-muted">{body}</p> : null}
     </div>
   );
 }

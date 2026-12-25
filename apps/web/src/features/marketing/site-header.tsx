@@ -1,81 +1,73 @@
 import { Button } from '@algotrade/ui/button';
-import { Menu } from 'lucide-react';
 import Link from 'next/link';
 
 import { Logo } from '@/features/brand/logo';
 
+import { MobileMenu } from './mobile-menu';
+
 const NAV = [
-  { href: '/#features', label: 'Product' },
+  { href: '/#platform', label: 'Platform' },
   { href: '/#how-it-works', label: 'How it works' },
+  { href: '/#risk-engine', label: 'Risk engine' },
+  { href: '/#roadmap', label: 'Roadmap' },
   { href: '/#security', label: 'Security' },
-  { href: '/#brokers', label: 'Brokers' },
   { href: '/#faq', label: 'FAQ' },
 ] as const;
 
-/** Public pages' header. Works without JavaScript: the phone menu is a <details> element. */
+const pill = 'h-10 rounded-full px-[18px] text-[14.5px] font-semibold';
+
+/** Public pages' header. The phone menu is a <details> element, so it works without JavaScript. */
 export function SiteHeader({ signedIn }: { signedIn: boolean }) {
   return (
-    <header className="sticky top-0 z-40 border-b border-border/60 bg-bg/75 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-8 px-5">
+    <header className="sticky top-0 z-30 border-b border-border bg-bg/80 px-[max(5vw,16px)] backdrop-blur-md backdrop-saturate-150">
+      <div className="mx-auto flex h-[66px] max-w-[1240px] items-center gap-3 lg:gap-8">
         <Logo />
-        <nav aria-label="Main" className="hidden items-center gap-6 md:flex">
+        <nav aria-label="Main" className="hidden gap-6.5 text-[15px] lg:flex">
           {NAV.map((item) => (
             <Link
               key={item.href}
               href={item.href}
-              className="text-sm text-fg-muted transition-colors hover:text-fg"
+              className="text-fg-muted no-underline transition-colors hover:text-fg"
             >
               {item.label}
             </Link>
           ))}
         </nav>
-        <div className="ml-auto hidden items-center gap-2 md:flex">
-          {signedIn ? (
-            <Button asChild>
-              <Link href="/app">Open terminal</Link>
-            </Button>
-          ) : (
-            <>
-              <Button asChild variant="ghost">
-                <Link href="/login">Sign in</Link>
-              </Button>
-              <Button asChild>
-                <Link href="/register">Get started</Link>
-              </Button>
-            </>
-          )}
-        </div>
-        <details className="group relative ml-auto md:hidden">
-          <summary
-            className="grid size-9 cursor-pointer list-none place-items-center rounded-md border border-border text-fg-muted [&::-webkit-details-marker]:hidden"
-            aria-label="Menu"
-          >
-            <Menu className="size-4" aria-hidden />
-          </summary>
-          <div className="absolute right-0 mt-2 grid w-56 gap-1 rounded-lg border border-border bg-surface p-2 shadow-xl">
-            {NAV.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className="rounded-md px-3 py-2 text-sm text-fg-muted hover:bg-surface-2 hover:text-fg"
-              >
-                {item.label}
-              </Link>
-            ))}
-            <div className="my-1 border-t border-border" />
-            <Link
-              href={signedIn ? '/app' : '/login'}
-              className="rounded-md px-3 py-2 text-sm hover:bg-surface-2"
+        <span className="flex-1" />
+        {signedIn ? (
+          <Button asChild className={`${pill} bg-fg text-bg hover:bg-fg/90`}>
+            <Link href="/app">Open terminal</Link>
+          </Button>
+        ) : (
+          <>
+            <Button
+              asChild
+              variant="secondary"
+              className={`${pill} hidden bg-surface lg:inline-flex`}
             >
-              {signedIn ? 'Open terminal' : 'Sign in'}
+              <Link href="/login">Sign in</Link>
+            </Button>
+            <Button asChild className={`${pill} bg-fg text-bg hover:bg-fg/90`}>
+              <Link href="/signup">Get started</Link>
+            </Button>
+          </>
+        )}
+        <MobileMenu label="Menu" className="lg:hidden">
+          {NAV.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              className="border-b border-border py-3.5 no-underline"
+            >
+              {item.label}
             </Link>
-            {signedIn ? null : (
-              <Button asChild className="mt-1">
-                <Link href="/register">Get started</Link>
-              </Button>
-            )}
-          </div>
-        </details>
+          ))}
+          {signedIn ? null : (
+            <Link href="/login" className="py-3.5 no-underline">
+              Sign in
+            </Link>
+          )}
+        </MobileMenu>
       </div>
     </header>
   );

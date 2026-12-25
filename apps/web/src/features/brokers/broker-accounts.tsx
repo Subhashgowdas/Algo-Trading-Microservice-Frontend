@@ -1,9 +1,11 @@
 'use client';
 
 import type { BrokerAccountView, BrokerSummary } from '@algotrade/api-client';
+import { Alert } from '@algotrade/ui/alert';
 import { Badge } from '@algotrade/ui/badge';
 import { Button } from '@algotrade/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@algotrade/ui/card';
+import { cn } from '@algotrade/ui/cn';
 import { CopyField } from '@algotrade/ui/copy-field';
 import { toast } from '@algotrade/ui/toaster';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -12,12 +14,15 @@ import { type ReactNode, useEffect, useState } from 'react';
 
 import { ConfirmDialog } from '@/features/shared/confirm-dialog';
 import { bff, errorMessage } from '@/lib/bff';
-import { formatDateTime, formatTime } from '@/lib/format';
+import { currentState, earlyKiteLogin, isLive } from '@/lib/broker-session';
+import { formatDateTime } from '@/lib/format';
 
 import { brokerGuide, redirectUrl, UPCOMING_BROKERS } from './broker-directory';
 import { onBrokerMessage, startBrokerLogin } from './connect';
 import { CredentialsForm } from './credentials-form';
 import { brokerKeys } from './query-keys';
+import { STATE_DISPLAY, stateDetail, type Tone } from './session-display';
+import { useNow } from './use-broker-accounts';
 
 export function BrokerAccounts({
   initialCatalogue,
@@ -277,23 +282,22 @@ function AccountCard({
     onSettled: refresh,
   });
 
+  const now = useNow();
+  const state = currentState(account, now);
+  const display = STATE_DISPLAY[state];
+  const live = isLive(state);
+
   return (
-    <Card>
+    <Card className={cn('border-l-4', CARD_EDGE[display.tone])}>
       <CardHeader className="flex items-center gap-3">
         <span className="grid size-10 shrink-0 place-items-center rounded-full bg-surface-2 text-sm font-semibold">
           {guide.name.charAt(0)}
         </span>
         <div className="grid min-w-0 flex-1 gap-0.5">
           <CardTitle>{guide.name}</CardTitle>
-          <CardDescription>
-            {account.connected
-              ? `Connected · session ends at ${formatTime(account.sessionExpiresAt)}`
-              : 'Not connected today · log in at the broker to trade'}
-          </CardDescription>
+          <CardDescription>{stateDetail(account, state, now)}</CardDescription>
         </div>
-        <Badge tone={account.connected ? 'up' : 'warn'}>
-          {account.connected ? 'Live' : 'Offline'}
-        </Badge>
+        <Badge tone={display.tone}>{display.label}</Badge>
       </CardHeader>
       <CardContent className="grid gap-4">
         {editing ? (
@@ -318,11 +322,19 @@ function AccountCard({
                   <dd className="font-mono text-xs leading-5">{masked}</dd>
                 </div>
               ))}
+              <dt className="text-fg-muted">Last login</dt>
+              <dd>{formatDateTime(account.lastConnectedAt)}</dd>
               <dt className="text-fg-muted">Updated</dt>
               <dd>{formatDateTime(account.updatedAt)}</dd>
             </dl>
+            {!live && earlyKiteLogin(code, now) ? (
+              <Alert tone="warn">
+                Zerodha clears sessions made before about 7:00 AM. If you log in now, you may need
+                to log in again after 7:00.
+              </Alert>
+            ) : null}
             <div className="flex flex-wrap gap-2">
-              {account.connected ? (
+              {live ? (
                 <Button
                   variant="secondary"
                   loading={disconnect.isPending}
@@ -332,7 +344,7 @@ function AccountCard({
                 </Button>
               ) : (
                 <Button loading={connect.isPending} onClick={() => connect.mutate()}>
-                  <Plug aria-hidden /> Connect {guide.name}
+                  <Plug aria-hidden /> {state === 'EXPIRED' ? 'Reconnect' : 'Connect'} {guide.name}
                 </Button>
               )}
               <Button variant="ghost" onClick={() => setEditing(true)}>
@@ -368,3 +380,11 @@ function AccountCard({
     </Card>
   );
 }
+
+/** The card's left edge shows the session state at a glance. */
+const CARD_EDGE: Record<Tone, string> = {
+  up: 'border-l-up',
+  warn: 'border-l-warn',
+  down: 'border-l-down',
+  neutral: 'border-l-border',
+};

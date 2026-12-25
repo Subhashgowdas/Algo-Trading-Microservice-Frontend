@@ -52,7 +52,7 @@ function redirectToLogin() {
   const next = `${window.location.pathname}${window.location.search}`;
   // A full page load on purpose: it drops every cached query of the ended session.
   // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-  window.location.assign(`/login?next=${encodeURIComponent(next)}&expired=1`);
+  window.location.assign(`/session-expired?next=${encodeURIComponent(next)}`);
 }
 
 /** Reads are retried on network errors, timeouts and 5xx; never on 4xx. */

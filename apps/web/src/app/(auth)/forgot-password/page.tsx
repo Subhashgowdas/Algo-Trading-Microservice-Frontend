@@ -1,24 +1,20 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 
-import { AuthCard } from '@/features/auth/auth-card';
+import { AuthScreen } from '@/features/auth/ui';
 
-import { ForgotPasswordForm } from './forgot-password-form';
+import { ForgotPasswordForm } from './form';
 
-export const metadata: Metadata = { title: 'Reset password' };
+export const metadata: Metadata = { title: 'Reset your password' };
 
 export default function ForgotPasswordPage() {
   return (
-    <AuthCard
+    <AuthScreen
       title="Reset your password"
-      description="Enter your account email. We send a code to set a new password."
-      footer={
-        <Link href="/login" className="text-accent hover:underline">
-          Back to sign in
-        </Link>
-      }
+      back={{ href: '/login', label: 'Back to sign in' }}
+      description="Enter the email on your account. If it matches, we'll send a 6-digit code to reset your password."
+      footnote="For privacy, we show the same message whether or not the email has an account."
     >
       <ForgotPasswordForm />
-    </AuthCard>
+    </AuthScreen>
   );
 }

@@ -12,9 +12,16 @@ export interface ApiProblem {
   /** Field errors from bean validation, when the backend sends them. */
   errors?: Record<string, string> | undefined;
   brokerCode?: string | undefined;
+  /** Sign-in: wrong passwords left before the account locks (sent from the third failure). */
+  attemptsLeft?: number | undefined;
 }
 
-/** Codes the UI treats specially. Unknown codes still work: their `detail` is shown. */
+/**
+ * Codes the UI treats specially. Unknown codes still work: their `detail` is shown.
+ * Each value must be the exact `code` the backend sends (auth-service GlobalExceptionHandler,
+ * broker-service, algotrade-security-starter CommonExceptionHandler). A misspelt value fails
+ * silently: the mapped message is never used.
+ */
 export const ProblemCode = {
   AuthenticationRequired: 'AUTHENTICATION_REQUIRED',
   InvalidToken: 'INVALID_TOKEN',
@@ -22,11 +29,16 @@ export const ProblemCode = {
   InvalidRefreshToken: 'INVALID_REFRESH_TOKEN',
   TooManyRequests: 'TOO_MANY_REQUESTS',
   EmailAlreadyRegistered: 'EMAIL_ALREADY_REGISTERED',
-  EmailNotRegistered: 'EMAIL_NOT_REGISTERED',
-  InvalidOtp: 'INVALID_OTP',
+  InvalidCode: 'INVALID_CODE',
   WeakPassword: 'WEAK_PASSWORD',
+  PasswordReused: 'PASSWORD_REUSED',
+  AccountLocked: 'ACCOUNT_LOCKED',
+  ChallengeExpired: 'CHALLENGE_EXPIRED',
+  RegistrationExpired: 'REGISTRATION_EXPIRED',
+  ResetExpired: 'RESET_EXPIRED',
+  TwoFactorRequired: 'TWO_FACTOR_REQUIRED',
   EmailUnavailable: 'EMAIL_UNAVAILABLE',
-  ValidationError: 'VALIDATION_ERROR',
+  ValidationFailed: 'VALIDATION_FAILED',
   AccessDenied: 'ACCESS_DENIED',
   SessionExpired: 'SESSION_EXPIRED',
   BrokerLoginStateInvalid: 'BROKER_LOGIN_STATE_INVALID',
@@ -52,8 +64,14 @@ export function toProblem(status: number, body: unknown): ApiProblem {
     detail,
     requestId: str(b.requestId),
     retryAfterSeconds: typeof b.retryAfterSeconds === 'number' ? b.retryAfterSeconds : undefined,
-    errors: isStringRecord(b.errors) ? b.errors : undefined,
+    // algotrade-security-starter sends "fieldErrors"; "errors" is the older name.
+    errors: isStringRecord(b.fieldErrors)
+      ? b.fieldErrors
+      : isStringRecord(b.errors)
+        ? b.errors
+        : undefined,
     brokerCode: str(b.brokerCode),
+    attemptsLeft: typeof b.attemptsLeft === 'number' ? b.attemptsLeft : undefined,
   };
 }
 
@@ -87,7 +105,7 @@ function codeForStatus(status: number): string {
   if (status === 404) return ProblemCode.NotFound;
   if (status === 429) return ProblemCode.TooManyRequests;
   if (status >= 500) return ProblemCode.InternalError;
-  return ProblemCode.ValidationError;
+  return ProblemCode.ValidationFailed;
 }
 
 function defaultDetail(status: number): string {

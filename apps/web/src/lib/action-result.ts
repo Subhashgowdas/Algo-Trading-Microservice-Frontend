@@ -10,6 +10,8 @@ export type ActionResult<T = undefined> =
       code?: string;
       fieldErrors?: Record<string, string>;
       retryAfterSeconds?: number;
+      /** Sign-in: wrong passwords left before the account locks. */
+      attemptsLeft?: number;
       requestId?: string;
     };
 
@@ -40,6 +42,7 @@ export function failed(
       code: p.code,
       fieldErrors: p.errors,
       retryAfterSeconds: p.retryAfterSeconds,
+      attemptsLeft: p.attemptsLeft,
       requestId: p.requestId,
     };
   }

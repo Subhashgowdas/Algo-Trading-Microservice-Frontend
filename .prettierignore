@@ -1,4 +1,3 @@
-auth-frontend/
 pnpm-lock.yaml
 packages/api-client/openapi/
 packages/api-client/src/generated/

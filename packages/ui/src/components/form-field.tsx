@@ -13,10 +13,20 @@ interface FormFieldProps {
   className?: string;
   /** Right-aligned element next to the label, e.g. "Forgot password?". */
   labelAside?: ReactNode;
+  /** Replaces the label's default text style (small, muted). */
+  labelClassName?: string;
 }
 
 /** Label, control, hint and error wired together for screen readers. */
-export function FormField({ label, children, error, hint, className, labelAside }: FormFieldProps) {
+export function FormField({
+  label,
+  children,
+  error,
+  hint,
+  className,
+  labelAside,
+  labelClassName,
+}: FormFieldProps) {
   const id = useId();
   const hintId = hint ? `${id}-hint` : undefined;
   const errorId = error ? `${id}-error` : undefined;
@@ -25,7 +35,7 @@ export function FormField({ label, children, error, hint, className, labelAside 
   return (
     <div className={cn('grid gap-1.5', className)}>
       <div className="flex items-center justify-between gap-2">
-        <label htmlFor={id} className="text-xs font-medium text-fg-muted">
+        <label htmlFor={id} className={labelClassName ?? 'text-xs font-medium text-fg-muted'}>
           {label}
         </label>
         {labelAside}

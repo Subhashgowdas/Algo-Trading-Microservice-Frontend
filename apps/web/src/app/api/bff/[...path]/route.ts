@@ -41,7 +41,11 @@ async function handle(request: NextRequest, { params }: Context): Promise<Respon
     }
   }
 
-  const base = route.upstream === 'auth' ? env.authServiceUrl : env.brokerServiceUrl;
+  const base = {
+    auth: env.authServiceUrl,
+    broker: env.brokerServiceUrl,
+    order: env.orderServiceUrl,
+  }[route.upstream];
   const url = `${base}${route.path}${request.nextUrl.search}`;
   const requestId = request.headers.get('x-request-id');
 
@@ -83,10 +87,12 @@ async function handle(request: NextRequest, { params }: Context): Promise<Respon
 function problem(
   p: Pick<ApiProblem, 'status' | 'code' | 'detail'> & Partial<ApiProblem>,
 ): Response {
+  // A service that cannot be reached is status 0 (NETWORK_ERROR), which no HTTP response can carry.
+  const status = p.status >= 200 && p.status <= 599 ? p.status : 503;
   return NextResponse.json(
-    { ...p, title: p.code },
+    { ...p, status, title: p.code },
     {
-      status: p.status,
+      status,
       headers: { 'content-type': 'application/problem+json', 'cache-control': 'no-store' },
     },
   );

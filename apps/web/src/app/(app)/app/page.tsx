@@ -18,8 +18,15 @@ import Link from 'next/link';
 import { type ReactNode, Suspense } from 'react';
 
 import { brokerGuide } from '@/features/brokers/broker-directory';
+import {
+  STATE_DISPLAY,
+  stateDetail,
+  TONE_DOT,
+  TONE_TEXT,
+} from '@/features/brokers/session-display';
 import { MarketTile } from '@/features/shell/market-tile';
 import { formatTime } from '@/lib/format';
+import { currentState, isLive } from '@/lib/broker-session';
 import { greeting } from '@/lib/market-hours';
 import { getBrokerAccounts } from '@/server/data/brokers';
 import { loadSignedIn } from '@/server/data/signed-in';
@@ -59,7 +66,9 @@ export default function OverviewPage() {
 async function OverviewContent() {
   await requireSession('/app');
   const accounts = await loadSignedIn(getBrokerAccounts, '/app');
-  const live = accounts.find((a) => a.connected);
+  const now = new Date().getTime();
+  const live = accounts.find((a) => isLive(currentState(a, now)));
+  const connectedBefore = accounts.some((a) => currentState(a, now) !== 'NOT_CONNECTED');
 
   const steps = [
     { done: true, label: 'Create your account', href: undefined },
@@ -89,7 +98,13 @@ async function OverviewContent() {
               live ? 'text-up' : accounts.length ? 'text-warn' : '',
             )}
           >
-            {live ? 'Live' : accounts.length ? 'Offline' : 'Not set up'}
+            {live
+              ? 'Live'
+              : accounts.length
+                ? connectedBefore
+                  ? 'Expired'
+                  : 'Not connected'
+                : 'Not set up'}
           </p>
           <p className="text-xs text-fg-subtle">
             {live
@@ -162,12 +177,59 @@ async function OverviewContent() {
                 </Button>
               </div>
             ) : (
-              accounts.map((account) => <BrokerRow key={account.brokerCode} account={account} />)
+              accounts.map((account) => (
+                <BrokerRow key={account.brokerCode} account={account} now={now} />
+              ))
             )}
           </CardContent>
         </Card>
       </div>
+
+      <HowItWorks />
     </div>
+  );
+}
+
+const HOW_IT_WORKS = [
+  {
+    title: 'Your broker, your account',
+    body: 'Orders go through your own broker account using an API app you create there. AlgoTrade never holds your money.',
+  },
+  {
+    title: 'One login a day',
+    body: 'Brokers end API sessions every morning (Zerodha at 06:00). Log in once each trading day; we remind you when the market opens.',
+  },
+  {
+    title: 'Warned before it ends',
+    body: 'If a session is about to end during market hours, you get a warning 10 and 5 minutes before, with a button to log in again.',
+  },
+  {
+    title: 'Secrets stay secret',
+    body: 'API keys and session tokens are stored encrypted and never shown again in full, not even to you.',
+  },
+];
+
+function HowItWorks() {
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>How AlgoTrade works</CardTitle>
+        <CardDescription>What happens behind your broker connection.</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <ol className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {HOW_IT_WORKS.map((step, i) => (
+            <li key={step.title} className="grid content-start gap-1.5">
+              <span className="num grid size-7 place-items-center rounded-full border border-accent/40 bg-accent/10 text-xs font-semibold text-accent">
+                {i + 1}
+              </span>
+              <p className="text-sm font-medium">{step.title}</p>
+              <p className="text-xs text-fg-muted">{step.body}</p>
+            </li>
+          ))}
+        </ol>
+      </CardContent>
+    </Card>
   );
 }
 
@@ -219,7 +281,9 @@ function StepRow({
   );
 }
 
-function BrokerRow({ account }: { account: BrokerAccountView }) {
+function BrokerRow({ account, now }: { account: BrokerAccountView; now: number }) {
+  const state = currentState(account, now);
+  const display = STATE_DISPLAY[state];
   const name = brokerGuide(account.brokerCode ?? '', account.displayName).name;
   return (
     <Link
@@ -231,20 +295,13 @@ function BrokerRow({ account }: { account: BrokerAccountView }) {
       </span>
       <span className="grid flex-1">
         <span className="text-sm font-medium">{name}</span>
-        <span className="text-xs text-fg-subtle">
-          {account.connected
-            ? `Session until ${formatTime(account.sessionExpiresAt)}`
-            : 'Not connected today'}
-        </span>
+        <span className="text-xs text-fg-subtle">{stateDetail(account, state, now)}</span>
       </span>
       <span
-        className={cn(
-          'flex items-center gap-1.5 text-xs font-medium',
-          account.connected ? 'text-up' : 'text-warn',
-        )}
+        className={cn('flex items-center gap-1.5 text-xs font-medium', TONE_TEXT[display.tone])}
       >
-        <span className={cn('size-1.5 rounded-full', account.connected ? 'bg-up' : 'bg-warn')} />
-        {account.connected ? 'Live' : 'Offline'}
+        <span className={cn('size-1.5 rounded-full', TONE_DOT[display.tone])} />
+        {display.label}
       </span>
     </Link>
   );

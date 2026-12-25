@@ -27,6 +27,8 @@ export type UserProfile = AuthSchemas['UserProfileResponse'];
 export type BrokerSummary = BrokerSchemas['BrokerSummary'];
 export type CredentialField = BrokerSchemas['CredentialField'];
 export type BrokerAccountView = BrokerSchemas['BrokerAccountView'];
+/** NOT_CONNECTED (never logged in), EXPIRED, EXPIRING_SOON or LIVE. */
+export type SessionState = NonNullable<BrokerAccountView['sessionState']>;
 export type BrokerLoginUrl = BrokerSchemas['BrokerLoginUrlResponse'];
 
 export type { AuthPaths, BrokerPaths };

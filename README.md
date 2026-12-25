@@ -10,7 +10,6 @@ services in `../Algo-Trading-Microservice-Backend`.
 | `packages/domain`     | Validation schemas, API problem type, money helpers; no React, no Next                |
 | `packages/api-client` | Types generated from the services' OpenAPI specs, typed clients (server only)         |
 | `packages/config`     | Shared TypeScript and ESLint settings                                                 |
-| `auth-frontend`       | The old Vite app; kept until the new app does everything it did                       |
 
 ## How sign-in works
 
@@ -45,6 +44,10 @@ pnpm format         # Prettier
 ```
 
 CI (`.github/workflows/ci.yml`) runs the same on every push and pull request.
+
+End-to-end tests (Playwright) drive the running app on Paper, signed in as a dedicated test account:
+`pnpm --filter @algotrade/web e2e`. They are not part of `pnpm check` or CI, since they need the whole stack
+running. Setup: [apps/web/e2e/README.md](apps/web/e2e/README.md).
 
 ## Backend API types
 
